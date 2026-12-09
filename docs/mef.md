@@ -39,7 +39,6 @@ The format is described at the top of `ledgerline/mef/mapping.py`.
 
 - unanswered questions behind AGI, taxable income, tax, payments, refund or amount owed
 - self-employment or education-credit facts outside what the software supports
-- a Form 1095-A (premium tax credit rules are not updated to 2026)
 - Form 8879 not complete; Form 8867 required and not complete
 - a form the return needs that has no mapping yet (today that is everything except the main form
   and W-2: Schedules 1, 1-A, 2, 3, C, SE, 8812, EIC, Forms 8863, 8867, 8995, 2441, 1099-R, 8889, 8962)

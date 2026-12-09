@@ -5,3 +5,4 @@ __pycache__/
 client-data/
 .env
 schemas/
+.venv/

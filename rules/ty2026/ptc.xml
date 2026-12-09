@@ -1203,7 +1203,7 @@
     <Fact path="/federalPovertyLineMagicNumberStartingNumber">
       <Description>Magic number for the federal poverty line starting number based on residence, this form uses the
         previous year's number</Description>
-      <TaxYear>2024</TaxYear>
+      <TaxYear>2026</TaxYear>
       <Derived>
         <Switch>
           <Case>
@@ -1211,7 +1211,7 @@
               <Dependency path="/federalPovertyLineLocationIsAlaska" />
             </When>
             <Then>
-              <Dollar>18210</Dollar>
+              <Dollar>19550</Dollar>
             </Then>
           </Case>
           <Case>
@@ -1219,7 +1219,7 @@
               <Dependency path="/federalPovertyLineLocationIsHawaii" />
             </When>
             <Then>
-              <Dollar>16770</Dollar>
+              <Dollar>17990</Dollar>
             </Then>
           </Case>
           <Case>
@@ -1227,7 +1227,7 @@
               <Dependency path="/federalPovertyLineLocationIsOther" />
             </When>
             <Then>
-              <Dollar>14580</Dollar>
+              <Dollar>15650</Dollar>
             </Then>
           </Case>
         </Switch>
@@ -1237,7 +1237,7 @@
     <Fact path="/federalPovertyLineMagicNumberIncrement">
       <Description>Magic number for the federal poverty line increment based on residence, this form uses the previous
         year's number</Description>
-      <TaxYear>2024</TaxYear>
+      <TaxYear>2026</TaxYear>
       <Derived>
         <Switch>
           <Case>
@@ -1245,7 +1245,7 @@
               <Dependency path="/federalPovertyLineLocationIsAlaska" />
             </When>
             <Then>
-              <Dollar>6430</Dollar>
+              <Dollar>6880</Dollar>
             </Then>
           </Case>
           <Case>
@@ -1253,7 +1253,7 @@
               <Dependency path="/federalPovertyLineLocationIsHawaii" />
             </When>
             <Then>
-              <Dollar>5910</Dollar>
+              <Dollar>6330</Dollar>
             </Then>
           </Case>
           <Case>
@@ -1261,7 +1261,7 @@
               <Dependency path="/federalPovertyLineLocationIsOther" />
             </When>
             <Then>
-              <Dollar>5140</Dollar>
+              <Dollar>5500</Dollar>
             </Then>
           </Case>
         </Switch>
@@ -1476,150 +1476,2528 @@
     <Fact path="/applicableFigure">
       <Description>Applicable figure based on table 2 for Form 8962 instructions</Description>
       <Derived>
+        <!-- Form 8962 Table 2 for 2026 (Rev. Proc. 2025-25), one case per whole percent. Written by
+             tools/make_ty2026.py. Above 400 percent there is no credit at all; see
+             /notPtcApplicableTaxPayer. -->
         <Switch>
           <Case>
             <When>
-              <LessThanOrEqual>
+              <LessThan>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>133</Int>
+                </Right>
+              </LessThan>
+            </When>
+            <Then>
+              <Rational>210/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>133</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>314/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>134</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>320/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>135</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>326/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>136</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>333/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>137</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>339/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>138</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>345/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>139</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>351/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>140</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>357/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>141</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>363/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>142</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>370/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>143</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>376/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>144</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>382/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>145</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>388/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>146</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>394/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>147</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>400/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>148</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>407/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>149</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>413/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
                 <Left>
                   <Dependency path="/householdIncomeAsPercent" />
                 </Left>
                 <Right>
                   <Int>150</Int>
                 </Right>
-              </LessThanOrEqual>
+              </Equal>
             </When>
             <Then>
-              <Rational>0/10000</Rational>
+              <Rational>419/10000</Rational>
             </Then>
           </Case>
           <Case>
             <When>
-              <LessThanOrEqual>
+              <Equal>
                 <Left>
                   <Dependency path="/householdIncomeAsPercent" />
                 </Left>
                 <Right>
-                  <Int>300</Int>
+                  <Int>151</Int>
                 </Right>
-              </LessThanOrEqual>
+              </Equal>
             </When>
             <Then>
-              <Multiply>
-                <Subtract>
-                  <Minuend>
-                    <Dependency path="/householdIncomeAsPercent" />
-                  </Minuend>
-                  <Subtrahends>
-                    <Int>150</Int>
-                  </Subtrahends>
-                </Subtract>
-                <Rational>4/10000</Rational>
-              </Multiply>
+              <Rational>424/10000</Rational>
             </Then>
           </Case>
           <Case>
             <When>
-              <LessThanOrEqual>
+              <Equal>
                 <Left>
                   <Dependency path="/householdIncomeAsPercent" />
                 </Left>
                 <Right>
-                  <Int>399</Int>
+                  <Int>152</Int>
                 </Right>
-              </LessThanOrEqual>
+              </Equal>
             </When>
             <Then>
-              <Switch>
-                <Case>
-                  <!-- TODO: consider adding isOdd/isEven helper method for Ints in Scala, as it would simplify this -->
-                  <!-- Is odd and needs to add an extra 0.00005 -->
-                  <When>
-                    <NotEqual>
-                      <Left>
-                        <StepwiseMultiply>
-                          <Multiplicand>
-                            <Multiply>
-                              <Subtract>
-                                <Minuend>
-                                  <Dependency path="/householdIncomeAsPercent" />
-                                </Minuend>
-                                <Subtrahends>
-                                  <Int>300</Int>
-                                </Subtrahends>
-                              </Subtract>
-                              <Dollar>25</Dollar>
-                            </Multiply>
-                          </Multiplicand>
-                          <Rate>
-                            <Rational>1/10</Rational>
-                          </Rate>
-                        </StepwiseMultiply>
-                      </Left>
-                      <Right>
-                        <StepwiseMultiply>
-                          <Multiplicand>
-                            <Add>
-                              <Multiply>
-                                <Subtract>
-                                  <Minuend>
-                                    <Dependency path="/householdIncomeAsPercent" />
-                                  </Minuend>
-                                  <Subtrahends>
-                                    <Int>300</Int>
-                                  </Subtrahends>
-                                </Subtract>
-                                <Dollar>25</Dollar>
-                              </Multiply>
-                              <Dollar>5</Dollar>
-                            </Add>
-                          </Multiplicand>
-                          <Rate>
-                            <Rational>1/10</Rational>
-                          </Rate>
-                        </StepwiseMultiply>
-                      </Right>
-                    </NotEqual>
-                  </When>
-                  <Then>
-                    <Add>
-                      <Multiply>
-                        <Rational>25/100000</Rational>
-                        <Subtract>
-                          <Minuend>
-                            <Dependency path="/householdIncomeAsPercent" />
-                          </Minuend>
-                          <Subtrahends>
-                            <Int>300</Int>
-                          </Subtrahends>
-                        </Subtract>
-                      </Multiply>
-                      <Rational>5/100000</Rational>
-                      <Rational>600/10000</Rational>
-                    </Add>
-                  </Then>
-                </Case>
-                <Case>
-                  <When>
-                    <True />
-                  </When>
-                  <Then>
-                    <Add>
-                      <Rational>600/10000</Rational>
-                      <Multiply>
-                        <Rational>25/100000</Rational>
-                        <Subtract>
-                          <Minuend>
-                            <Dependency path="/householdIncomeAsPercent" />
-                          </Minuend>
-                          <Subtrahends>
-                            <Int>300</Int>
-                          </Subtrahends>
-                        </Subtract>
-                      </Multiply>
-                    </Add>
-                  </Then>
-                </Case>
-              </Switch>
+              <Rational>429/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>153</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>433/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>154</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>438/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>155</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>443/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>156</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>448/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>157</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>453/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>158</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>458/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>159</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>462/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>160</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>467/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>161</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>472/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>162</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>477/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>163</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>482/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>164</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>486/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>165</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>491/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>166</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>496/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>167</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>501/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>168</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>506/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>169</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>511/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>170</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>515/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>171</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>520/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>172</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>525/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>173</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>530/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>174</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>535/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>175</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>540/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>176</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>544/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>177</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>549/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>178</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>554/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>179</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>559/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>180</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>564/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>181</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>568/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>182</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>573/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>183</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>578/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>184</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>583/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>185</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>588/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>186</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>593/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>187</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>597/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>188</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>602/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>189</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>607/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>190</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>612/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>191</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>617/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>192</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>621/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>193</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>626/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>194</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>631/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>195</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>636/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>196</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>641/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>197</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>646/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>198</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>650/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>199</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>655/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>200</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>660/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>201</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>664/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>202</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>667/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>203</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>671/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>204</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>675/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>205</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>678/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>206</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>682/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>207</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>686/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>208</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>689/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>209</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>693/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>210</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>697/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>211</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>700/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>212</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>704/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>213</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>708/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>214</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>712/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>215</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>715/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>216</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>719/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>217</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>723/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>218</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>726/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>219</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>730/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>220</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>734/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>221</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>737/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>222</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>741/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>223</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>745/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>224</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>748/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>225</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>752/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>226</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>756/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>227</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>759/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>228</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>763/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>229</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>767/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>230</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>770/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>231</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>774/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>232</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>778/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>233</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>781/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>234</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>785/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>235</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>789/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>236</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>792/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>237</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>796/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>238</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>800/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>239</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>804/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>240</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>807/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>241</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>811/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>242</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>815/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>243</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>818/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>244</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>822/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>245</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>826/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>246</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>829/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>247</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>833/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>248</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>837/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>249</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>840/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>250</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>844/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>251</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>847/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>252</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>850/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>253</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>853/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>254</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>856/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>255</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>859/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>256</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>862/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>257</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>865/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>258</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>868/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>259</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>871/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>260</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>874/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>261</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>877/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>262</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>880/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>263</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>884/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>264</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>887/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>265</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>890/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>266</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>893/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>267</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>896/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>268</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>899/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>269</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>902/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>270</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>905/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>271</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>908/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>272</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>911/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>273</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>914/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>274</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>917/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>275</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>920/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>276</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>923/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>277</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>926/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>278</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>929/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>279</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>932/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>280</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>935/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>281</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>938/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>282</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>941/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>283</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>944/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>284</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>947/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>285</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>950/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>286</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>953/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>287</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>956/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>288</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>960/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>289</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>963/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>290</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>966/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>291</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>969/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>292</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>972/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>293</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>975/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>294</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>978/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>295</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>981/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>296</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>984/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>297</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>987/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>298</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>990/10000</Rational>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>299</Int>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Rational>993/10000</Rational>
             </Then>
           </Case>
           <Case>
@@ -1629,12 +4007,12 @@
                   <Dependency path="/householdIncomeAsPercent" />
                 </Left>
                 <Right>
-                  <Int>400</Int>
+                  <Int>300</Int>
                 </Right>
               </GreaterThanOrEqual>
             </When>
             <Then>
-              <Rational>850/10000</Rational>
+              <Rational>996/10000</Rational>
             </Then>
           </Case>
         </Switch>
@@ -1761,6 +4139,8 @@
     <Fact path="/notPtcApplicableTaxPayer">
       <Description>Not an applicable tax payer</Description>
       <Derived>
+        <!-- 2026: the 400 percent limit is back (the 2021-2025 suspension in IRC 36B(c)(1)(E) ended).
+             Form 8962 line 6: 401 on line 5 means no credit, and every advance payment is repaid. -->
         <Any>
           <All>
             <IsComplete>
@@ -1772,6 +4152,12 @@
             <Dependency path="/below100ThresholdAndNotEligibleForMedicaidBecauseOfImmigrationStatus" />
           </Not>
           <Dependency path="/filerNotQualifiedForPtcBecauseOfStatusAndResidenceInfo" />
+          <All>
+            <IsComplete>
+              <Dependency path="/isHouseholdIncome401PercentOfPovertyLine" />
+            </IsComplete>
+            <Dependency path="/isHouseholdIncome401PercentOfPovertyLine" />
+          </All>
         </Any>
       </Derived>
     </Fact>
@@ -1949,14 +4335,17 @@
         status</Description>
 
       <Derived>
+        <!-- IRC 36B(c)(1)(B) was repealed for years after 2025 (Public Law 119-21 section 71302):
+             income under 100 percent of the poverty line no longer qualifies on the ground that
+             immigration status bars Medicaid. Kept as a Switch so it stays unanswered, as
+             before, for returns it never applied to. -->
         <Switch>
           <Case>
             <When>
               <Dependency path="/maybeApplicableTpAndNoAptcAndBelow100PovertyThreshold" />
             </When>
             <Then>
-              <Dependency
-                path="/writableBelow100ThresholdAndNotEligibleForMedicaidBecauseOfImmigrationStatus" />
+              <False />
             </Then>
           </Case>
         </Switch>
@@ -9414,148 +11803,10 @@
       <Description>PTC repayment limitation, Line 28</Description>
       <Export mef="true" />
       <Derived>
-        <Switch>
-          <!-- Workaround to ensure this line is blank when tax family size is 0 -->
-          <Case>
-            <When>
-              <Dependency path="/taxFamilySizeIsZero" />
-            </When>
-            <Then>
-              <Dollar>0</Dollar>
-            </Then>
-          </Case>
-          <Case>
-            <When>
-              <All>
-                <IsComplete>
-                  <Dependency path="/netPtcAmountWhenNegative" />
-                </IsComplete>
-                <LessThan>
-                  <Left>
-                    <Dependency path="/householdIncomeAsPercent" />
-                  </Left>
-                  <Right>
-                    <Int>200</Int>
-                  </Right>
-                </LessThan>
-              </All>
-            </When>
-            <Then>
-              <Switch>
-                <Case>
-                  <When>
-                    <Dependency module="filingStatus" path="/isFilingStatusSingle" />
-                  </When>
-                  <Then>
-                    <Dependency path="/ptcRepaymentLimitationLessThan200PercentFplSingle" />
-                  </Then>
-                </Case>
-                <Case>
-                  <When>
-                    <True />
-                  </When>
-                  <Then>
-                    <Dependency path="/ptcRepaymentLimitationLessThan200PercentFplOther" />
-                  </Then>
-                </Case>
-              </Switch>
-            </Then>
-          </Case>
-          <Case>
-            <When>
-              <All>
-                <IsComplete>
-                  <Dependency path="/netPtcAmountWhenNegative" />
-                </IsComplete>
-                <LessThan>
-                  <Left>
-                    <Dependency path="/householdIncomeAsPercent" />
-                  </Left>
-                  <Right>
-                    <Int>300</Int>
-                  </Right>
-                </LessThan>
-              </All>
-            </When>
-            <Then>
-              <Switch>
-                <Case>
-                  <When>
-                    <Dependency module="filingStatus" path="/isFilingStatusSingle" />
-                  </When>
-                  <Then>
-                    <Dependency path="/ptcRepaymentLimitationLessThan300PercentFplSingle" />
-                  </Then>
-                </Case>
-                <Case>
-                  <When>
-                    <True />
-                  </When>
-                  <Then>
-                    <Dependency path="/ptcRepaymentLimitationLessThan300PercentFplOther" />
-                  </Then>
-                </Case>
-              </Switch>
-            </Then>
-          </Case>
-          <Case>
-            <When>
-              <All>
-                <IsComplete>
-                  <Dependency path="/netPtcAmountWhenNegative" />
-                </IsComplete>
-                <LessThan>
-                  <Left>
-                    <Dependency path="/householdIncomeAsPercent" />
-                  </Left>
-                  <Right>
-                    <Int>400</Int>
-                  </Right>
-                </LessThan>
-              </All>
-            </When>
-            <Then>
-              <Switch>
-                <Case>
-                  <When>
-                    <Dependency module="filingStatus" path="/isFilingStatusSingle" />
-                  </When>
-                  <Then>
-                    <Dependency path="/ptcRepaymentLimitationLessThan400PercentFplSingle" />
-                  </Then>
-                </Case>
-                <Case>
-                  <When>
-                    <True />
-                  </When>
-                  <Then>
-                    <Dependency path="/ptcRepaymentLimitationLessThan400PercentFplOther" />
-                  </Then>
-                </Case>
-              </Switch>
-            </Then>
-          </Case>
-          <Case>
-            <When>
-              <All>
-                <IsComplete>
-                  <Dependency path="/netPtcAmountWhenNegative" />
-                </IsComplete>
-                <GreaterThanOrEqual>
-                  <Left>
-                    <Dependency path="/householdIncomeAsPercent" />
-                  </Left>
-                  <Right>
-                    <Int>400</Int>
-                  </Right>
-                </GreaterThanOrEqual>
-              </All>
-            </When>
-            <Then>
-              <Dollar>0</Dollar>
-            </Then>
-          </Case>
-        </Switch>
+        <!-- IRC 36B(f)(2)(B) was repealed for years after 2025 (Public Law 119-21 section 71305).
+             Zero here means "no limitation": the whole excess advance payment is repaid.
+             Lines 28 and 29 of the 2026 Form 8962 are reserved. -->
+        <Dollar>0</Dollar>
       </Derived>
     </Fact>
 

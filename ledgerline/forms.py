@@ -162,6 +162,18 @@ FORMS = (
         ("18", "Lifetime learning credit after the income limit", "/lifetimeLearningCreditAfterPhaseout"),
         ("19", "Nonrefundable education credits", "/nonrefundableEducationCredits"),
     ), when=("/hasStudents", "true")),
+    Form("8962", "Form 8962", (
+        ("1", "Tax family size", "/taxFamilySize"),
+        ("3", "Household income", "/householdIncome"),
+        ("4", "Federal poverty line", "/federalPovertyLevelThreshold"),
+        ("5", "Household income as a percentage of the poverty line", "/householdIncomeAsPercent"),
+        ("7", "Applicable figure", "/formattedApplicableFigure"),
+        ("8a", "Annual contribution amount", "/ptcAnnualContributionAmount"),
+        ("24", "Total premium tax credit", "/totalPtcAmountAllowed"),
+        ("25", "Advance payment of the credit", "/totalAptcAmountTaken"),
+        ("26", "Net premium tax credit", "/netPtcAmountWhenZeroOrPositive"),
+        ("27", "Excess advance payment, repaid in full for 2026", "/netPtcAmountWhenNegative"),
+    ), when=("/1095As", "any"), note="From the IRS draft 2026 form and instructions."),
     Form("8879", "Form 8879", (
         ("1", "Adjusted gross income", "/form8879Line1"),
         ("2", "Total tax", "/form8879Line2"),

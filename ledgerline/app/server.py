@@ -196,7 +196,8 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
                 problems.append("Form 8867 is required for this return and is not complete.")
         members = graph._values.get("/1095As")
         if isinstance(members, Coll) and members.ids:
-            problems.append("A Form 1095-A is entered. The premium tax credit rules are not yet updated to 2026.")
+            problems.append("A Form 1095-A is entered. The premium tax credit follows the IRS draft 2026 Form 8962 "
+                            "instructions; check the result against the final form before filing.")
         return {"rows": rows, "problems": problems, "needed": len(needed)}
 
     def section_view(graph: Graph, section: screens.Section, needed: set[str]) -> dict:

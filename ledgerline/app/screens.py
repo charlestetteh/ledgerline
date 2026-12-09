@@ -106,7 +106,8 @@ SECTIONS = (
             items=(Items("/1095As", "Form 1095-A", first=("policyNumber", "marketplaceState", "writablePtcAnnualPremium",
                                                              "writableSlcspAnnualPremium", "writableAptcAnnualAmount")),),
             modules=("ptc", "spouseSection"),
-            note="The premium tax credit rules are still the 2024 ones. Do not file a 2026 return that needs Form 8962."),
+            note="Follows the IRS draft 2026 Form 8962 instructions: no credit over 400 percent of the poverty line, "
+                 "and excess advance payments are repaid in full. Check against the final form."),
     Section("ohio", "Ohio",
             top=("/ohioSchoolDistrictNumber", "/ohioTaxWithheld", "/ohioSchoolDistrictTaxWithheld",
                  "/ohioEstimatedPayments", "/ohioSchoolDistrictEstimatedPayments", "/ohioRetirementIncome",

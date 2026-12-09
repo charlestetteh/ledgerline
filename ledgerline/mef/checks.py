@@ -73,8 +73,6 @@ def return_blockers(graph: Graph) -> list[str]:
     for path, text in STOPPERS:
         if _is(graph, path, "true"):
             out.append(text)
-    if _is(graph, "/1095As", "any"):
-        out.append("A Form 1095-A is entered and the premium tax credit rules are not yet updated to 2026.")
     if not _is(graph, "/form8879Complete", "true"):
         out.append("Form 8879 is not complete (taxpayer PIN, signature date, ERO PIN, preparer block).")
     if _is(graph, "/form8867Required", "true") and not _is(graph, "/form8867Ready", "true"):

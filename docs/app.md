@@ -4,6 +4,10 @@ A browser-based entry program that runs only on the preparer's own computer.
 
 ## Running it
 
+On a Mac, double-click `run.command` in the repository folder (or run `./run.command` in Terminal).
+The first run sets up what it needs in a `.venv` folder beside it, then starts the app and opens
+the browser. It needs Python 3.12 or newer (`python3 --version`). By hand, the same thing is:
+
     python3 -m pip install cryptography starlette uvicorn jinja2
     python3 -m ledgerline.app --vault ~/Ledgerline/clients.vault
 

@@ -15,6 +15,7 @@ Sources
 """
 import re
 import shutil
+from decimal import ROUND_HALF_UP
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -75,6 +76,9 @@ CONSTANTS = [
     ("constants", "/resubmissionDeadline", [("2025-04-20", "2027-04-20")], "CAL"),
     ("constants", "/massachusettsAndMaineDeadline", [("2025-04-15", "2027-04-15")], "CAL"),
     ("constants", "/hsaForm5498DueDate", [("2025-06-02", "2027-06-01")], "CAL: May 31, 2027 is Memorial Day"),
+    ("ptc", "/federalPovertyLineMagicNumberStartingNumber", [("18210", "19550"), ("16770", "17990"), ("14580", "15650")],
+     "FPL: 2025 HHS poverty guidelines (90 FR 5917), which Form 8962 for 2026 uses"),
+    ("ptc", "/federalPovertyLineMagicNumberIncrement", [("6430", "6880"), ("5910", "6330"), ("5140", "5500")], "FPL"),
     ("constants", "/hsaSelfOnlyCoverageLimit", [("4150", "4400")], "HSA"),
     ("constants", "/hsaFamilyCoverageLimit", [("8300", "8750")], "HSA"),
     ("constants", "/hdhpMinAnnualDeductibleSelf", [("1600", "1700")], "HSA"),
@@ -316,19 +320,123 @@ def _just(path: str, why: str) -> str:
       </Derived>"""
 
 
+# Rev. Proc. 2025-25: (from percent of poverty line, to percent, initial percentage, final percentage)
+PTC_BANDS_2026 = [(133, 150, "3.14", "4.19"), (150, 200, "4.19", "6.60"), (200, 250, "6.60", "8.44"),
+                  (250, 300, "8.44", "9.96")]
+PTC_FLOOR_2026, PTC_TOP_2026 = "2.10", "9.96"
+
+
+def applicable_figure_2026(percent: int) -> int:
+    """Form 8962 Table 2 for 2026, in ten-thousandths: straight-line between a band's initial and
+    final percentages, rounded half up to four decimal places. Checked against the IRS draft
+    instructions of 2026-10-20 in tests/test_ptc2026.py."""
+    if percent < 133:
+        return int(D(PTC_FLOOR_2026) * 100)
+    for low, high, first, last in PTC_BANDS_2026:
+        if low <= percent < high:
+            exact = D(first) + (D(last) - D(first)) * (percent - low) / (high - low)
+            return int((exact * 100).quantize(D(1), rounding=ROUND_HALF_UP))
+    return int(D(PTC_TOP_2026) * 100)
+
+
+def _figure_cases() -> str:
+    def case(test: str, n: int, value: int) -> str:
+        return f"""          <Case>
+            <When>
+              <{test}>
+                <Left>
+                  <Dependency path="/householdIncomeAsPercent" />
+                </Left>
+                <Right>
+                  <Int>{n}</Int>
+                </Right>
+              </{test}>
+            </When>
+            <Then>
+              <Rational>{value}/10000</Rational>
+            </Then>
+          </Case>"""
+    cases = [case("LessThan", 133, applicable_figure_2026(0))]
+    cases += [case("Equal", n, applicable_figure_2026(n)) for n in range(133, 300)]
+    cases.append(case("GreaterThanOrEqual", 300, applicable_figure_2026(300)))
+    return "\n".join(cases)
+
+
+PTC_APPLICABLE_FIGURE_2026 = f"""<Derived>
+        <!-- Form 8962 Table 2 for 2026 (Rev. Proc. 2025-25), one case per whole percent. Written by
+             tools/make_ty2026.py. Above 400 percent there is no credit at all; see
+             /notPtcApplicableTaxPayer. -->
+        <Switch>
+{_figure_cases()}
+        </Switch>
+      </Derived>"""
+
+PTC_NO_REPAYMENT_LIMIT = """<Derived>
+        <!-- IRC 36B(f)(2)(B) was repealed for years after 2025 (Public Law 119-21 section 71305).
+             Zero here means "no limitation": the whole excess advance payment is repaid.
+             Lines 28 and 29 of the 2026 Form 8962 are reserved. -->
+        <Dollar>0</Dollar>
+      </Derived>"""
+
+PTC_NO_ALIEN_EXCEPTION = """<Derived>
+        <!-- IRC 36B(c)(1)(B) was repealed for years after 2025 (Public Law 119-21 section 71302):
+             income under 100 percent of the poverty line no longer qualifies on the ground that
+             immigration status bars Medicaid. Kept as a Switch so it stays unanswered, as
+             before, for returns it never applied to. -->
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/maybeApplicableTpAndNoAptcAndBelow100PovertyThreshold" />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>"""
+
+PTC_NOT_APPLICABLE_2026 = """<Derived>
+        <!-- 2026: the 400 percent limit is back (the 2021-2025 suspension in IRC 36B(c)(1)(E) ended).
+             Form 8962 line 6: 401 on line 5 means no credit, and every advance payment is repaid. -->
+        <Any>
+          <All>
+            <IsComplete>
+              <Dependency path="/notPtcApplicableTaxPayerSoFar" />
+            </IsComplete>
+            <Dependency path="/notPtcApplicableTaxPayerSoFar" />
+          </All>
+          <Not>
+            <Dependency path="/below100ThresholdAndNotEligibleForMedicaidBecauseOfImmigrationStatus" />
+          </Not>
+          <Dependency path="/filerNotQualifiedForPtcBecauseOfStatusAndResidenceInfo" />
+          <All>
+            <IsComplete>
+              <Dependency path="/isHouseholdIncome401PercentOfPovertyLine" />
+            </IsComplete>
+            <Dependency path="/isHouseholdIncome401PercentOfPovertyLine" />
+          </All>
+        </Any>
+      </Derived>"""
+
 NEW_DERIVED = [
     ("schedule3", "/sched3Line3", _just("/nonrefundableEducationCredits", "Form 8863 line 19"), "Form 8863"),
     ("taxCalculations", "/americanOpportunityCredit",
      _just("/refundableAmericanOpportunityCredit", "Form 8863 line 8"), "Form 8863"),
     ("taxCalculations", "/qualifiedBusinessIncomeDeduction", QBI_DEDUCTION, "IRC 199A, Form 8995"),
     ("cdcc", "/cdccCareExpensesDecimalAmount", CDCC_RATE_2026, "IRC 21(a)(2) for 2026"),
+    ("ptc", "/applicableFigure", PTC_APPLICABLE_FIGURE_2026, "Rev. Proc. 2025-25; Form 8962 Table 2"),
+    ("ptc", "/ptcRepaymentLimitation", PTC_NO_REPAYMENT_LIMIT, "Public Law 119-21 section 71305"),
+    ("ptc", "/below100ThresholdAndNotEligibleForMedicaidBecauseOfImmigrationStatus", PTC_NO_ALIEN_EXCEPTION,
+     "Public Law 119-21 section 71302"),
+    ("ptc", "/notPtcApplicableTaxPayer", PTC_NOT_APPLICABLE_2026, "400 percent limit returns in 2026"),
     ("taxCalculations", "/line21OfSchedule2", _just("/selfEmploymentTax", "Schedule 2 line 4"),
      "Schedule 2 line 21: self-employment tax is the only other tax the software computes"),
 ]
 
 # Parts of the TY2024 dictionary that are known to be wrong for 2026 and are NOT yet updated.
 NOT_YET_2026 = {
-    "ptc": "Premium tax credit: 2026 applicable percentages, poverty lines, and repayment rules differ.",
+    "ptc": "Premium tax credit: updated for the table, poverty lines, 400 percent limit, repayment and the "
+           "under-100-percent rule, but not yet proven on enough worked returns; see docs/ty2026.md.",
     "constants:/alaskaPfdAmountDividendPortion": "Alaska PFD amounts are the 2024 figures.",
     "hsa": "2026 eligibility changes (bronze and catastrophic plans, direct primary care) are not built.",
     "mef": "Form line numbers and XML mappings are still the 2024 ones.",

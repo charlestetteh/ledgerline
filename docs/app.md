@@ -32,7 +32,7 @@ default because it is not synced. Back the file up to an encrypted drive.
   a print layout. It is a worksheet for review and for copying onto official forms, not a form to mail.
 - Where a figure comes from: select any line in the forms view, or any figure in the results panel,
   to see the facts it was worked out from, and select those to go deeper.
-- "Questions still needed": the unanswered entries that stand between the return and its figures.
+- "Questions still needed": the next answers the return is waiting on, in interview order. An answer can bring up follow-ups, so the list is reloaded after answering.
 - Warnings when a return uses something the rules do not yet cover (see `docs/ty2026.md`).
 
 ## What it does not do yet

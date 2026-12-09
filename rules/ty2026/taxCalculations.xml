@@ -1521,7 +1521,8 @@
       <Name>American Opportunity Credit</Name>
       <Description>American opportunity credit from Form 8863, line 8 (line 29 1040)</Description>
       <Derived>
-        <Dollar>0</Dollar>
+        <!-- Form 8863 line 8 -->
+        <Dependency path="/refundableAmericanOpportunityCredit" />
       </Derived>
     </Fact>
 

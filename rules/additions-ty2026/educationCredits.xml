@@ -1,0 +1,711 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<!-- Form 8863, education credits. Not part of Direct File; written for Ledgerline.
+     Law: IRC 25A as amended by Public Law 119-21 for years after 2025. The dollar amounts are
+     not indexed. Follows the form line by line; line numbers are those of the 2025 form.
+     Assumptions:
+       - Modified AGI is AGI (no foreign or possession income exclusions).
+       - Qualified expenses are entered already reduced by tax-free scholarships and grants.
+       - The phaseout fraction is carried at full precision instead of three decimal places,
+         which the form allows ("at least three places").
+       - Identification (25A(g)(1) for 2026): the student needs a Social Security number, and so
+         does the taxpayer; on a joint return either spouse's number is accepted. That reading of
+         the joint-return case should be checked against the 2026 Form 8863 instructions.
+       - A student who is the filer or spouse is held to the same student SSN test as a dependent.
+       - Whether the refundable part is barred for a filer under 24 (line 7) is answered by the
+         preparer; unanswered counts as not barred, so the screens must always ask when it can apply. -->
+<FactDictionaryModule>
+  <Facts>
+
+    <Fact path="/educationCreditOptions">
+      <Name>Which education credit is claimed for a student</Name>
+      <Derived>
+        <EnumOptions>
+          <String>americanOpportunity</String>
+          <String>lifetimeLearning</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+
+    <Fact path="/students">
+      <Name>Students with education expenses (Form 8863 Part III, one page each)</Name>
+      <Writable>
+        <Collection />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/fullName">
+      <Name>Student name</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/tin">
+      <Name>Student taxpayer identification number</Name>
+      <Writable>
+        <TIN />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/creditType">
+      <Name>Credit claimed for this student</Name>
+      <Writable>
+        <Enum optionsPath="/educationCreditOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/qualifiedExpenses">
+      <Name>Adjusted qualified education expenses</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/institutionName">
+      <Name>Educational institution</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/institutionEin">
+      <Name>Institution's employer identification number</Name>
+      <Writable>
+        <EIN />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/received1098T">
+      <Name>Received Form 1098-T for the year (line 22(2))</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/aotcClaimedFourPriorYears">
+      <Name>The credit was claimed for this student in four earlier years (line 23)</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/atLeastHalfTime">
+      <Name>Enrolled at least half-time in a program leading to a credential (line 24)</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/completedFourYearsBeforeYear">
+      <Name>Finished the first four years of college before the year began (line 25)</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/felonyDrugConviction">
+      <Name>Convicted of a felony drug offense by year end (line 26)</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/refundableAmericanOpportunityCreditBarred">
+      <Name>The under-24 rule bars the refundable credit (line 7 box)</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/students/*/hasSsn">
+      <Name>The student has a Social Security number</Name>
+      <Derived>
+        <Dependency path="../tin/isSSN" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/students/*/wantsAmericanOpportunity">
+      <Name>American opportunity credit chosen</Name>
+      <Derived>
+        <Equal>
+          <Left>
+            <Dependency path="../creditType" />
+          </Left>
+          <Right>
+            <Enum optionsPath="/educationCreditOptions">americanOpportunity</Enum>
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/students/*/wantsLifetimeLearning">
+      <Name>Lifetime learning credit chosen</Name>
+      <Derived>
+        <Equal>
+          <Left>
+            <Dependency path="../creditType" />
+          </Left>
+          <Right>
+            <Enum optionsPath="/educationCreditOptions">lifetimeLearning</Enum>
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/students/*/meetsAmericanOpportunityTests">
+      <Name>Passes lines 23 to 26 and has the institution's EIN</Name>
+      <Derived>
+        <All>
+          <Not>
+            <Dependency path="../aotcClaimedFourPriorYears" />
+          </Not>
+          <Dependency path="../atLeastHalfTime" />
+          <Not>
+            <Dependency path="../completedFourYearsBeforeYear" />
+          </Not>
+          <Not>
+            <Dependency path="../felonyDrugConviction" />
+          </Not>
+          <IsComplete>
+            <Dependency path="../institutionEin" />
+          </IsComplete>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/students/*/americanOpportunityExpenses">
+      <Name>Expenses counted, up to $4,000 (line 27)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="../wantsAmericanOpportunity" />
+                <Dependency path="../hasSsn" />
+                <Dependency path="../meetsAmericanOpportunityTests" />
+              </All>
+            </When>
+            <Then>
+              <LesserOf>
+                <Dependency path="../qualifiedExpenses" />
+                <Dollar>4000</Dollar>
+              </LesserOf>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/students/*/tentativeAmericanOpportunityCredit">
+      <Name>Tentative credit for this student (line 30)</Name>
+      <Description>100 percent of the first $2,000 and 25 percent of the next $2,000.</Description>
+      <Derived>
+        <Add>
+          <LesserOf>
+            <Dependency path="../americanOpportunityExpenses" />
+            <Dollar>2000</Dollar>
+          </LesserOf>
+          <Multiply>
+            <Rational>25/100</Rational>
+            <GreaterOf>
+              <Dollar>0</Dollar>
+              <Subtract>
+                <Minuend>
+                  <Dependency path="../americanOpportunityExpenses" />
+                </Minuend>
+                <Subtrahends>
+                  <Dollar>2000</Dollar>
+                </Subtrahends>
+              </Subtract>
+            </GreaterOf>
+          </Multiply>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/students/*/lifetimeLearningExpenses">
+      <Name>Expenses counted for the lifetime learning credit (line 31)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="../wantsLifetimeLearning" />
+                <Dependency path="../hasSsn" />
+              </All>
+            </When>
+            <Then>
+              <Dependency path="../qualifiedExpenses" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/students/*/creditNotAllowed">
+      <Name>A credit was chosen for this student but a test fails</Name>
+      <Derived>
+        <Any>
+          <Not>
+            <Dependency path="../hasSsn" />
+          </Not>
+          <All>
+            <Dependency path="../wantsAmericanOpportunity" />
+            <Not>
+              <Dependency path="../meetsAmericanOpportunityTests" />
+            </Not>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/hasStudents">
+      <Name>The return has at least one student</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/students" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/students" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/educationCreditTaxpayerHasSsn">
+      <Name>The taxpayer identification test for 2026 is met</Name>
+      <Derived>
+        <Any>
+          <All>
+            <Dependency path="/primaryFiler/tin/isSSN" />
+            <Not>
+              <All>
+                <IsComplete>
+                  <Dependency path="/primaryFiler/ssnNotValidForEmployment" />
+                </IsComplete>
+                <Dependency path="/primaryFiler/ssnNotValidForEmployment" />
+              </All>
+            </Not>
+          </All>
+          <All>
+            <Dependency path="/isFilingStatusMFJ" />
+            <All>
+              <Dependency path="/secondaryFiler/tin/isSSN" />
+              <Not>
+                <All>
+                  <IsComplete>
+                    <Dependency path="/secondaryFiler/ssnNotValidForEmployment" />
+                  </IsComplete>
+                  <Dependency path="/secondaryFiler/ssnNotValidForEmployment" />
+                </All>
+              </Not>
+            </All>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/educationCreditsAllowed">
+      <Name>The return can claim education credits at all</Name>
+      <Description>Not married filing separately, not claimable as a dependent, taxpayer has an SSN.</Description>
+      <Derived>
+        <All>
+          <Dependency path="/hasStudents" />
+          <Not>
+            <Dependency path="/isFilingStatusMFS" />
+          </Not>
+          <Not>
+            <Dependency path="/treatFilersAsDependents" />
+          </Not>
+          <Dependency path="/educationCreditTaxpayerHasSsn" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/educationCreditPhaseoutRoom">
+      <Name>Line 4: the upper limit less modified AGI</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Switch>
+              <Case>
+                <When>
+                  <Dependency path="/isFilingStatusMFJ" />
+                </When>
+                <Then>
+                  <Dollar>180000</Dollar>
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>90000</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/agi" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/educationCreditPhaseoutRange">
+      <Name>Line 5</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/isFilingStatusMFJ" />
+            </When>
+            <Then>
+              <Dollar>20000</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>10000</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/tentativeAmericanOpportunityCredit">
+      <Name>Line 1: tentative credit, all students</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/educationCreditsAllowed" />
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/students/*/tentativeAmericanOpportunityCredit" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/tentativeLifetimeLearningCredit">
+      <Name>Line 12: 20 percent of up to $10,000 of expenses</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/educationCreditsAllowed" />
+            </When>
+            <Then>
+              <Multiply>
+                <Rational>20/100</Rational>
+                <LesserOf>
+                  <CollectionSum>
+                    <Dependency path="/students/*/lifetimeLearningExpenses" />
+                  </CollectionSum>
+                  <Dollar>10000</Dollar>
+                </LesserOf>
+              </Multiply>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/americanOpportunityCreditAfterPhaseout">
+      <Name>Line 7: American opportunity credit after the income limit</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Dependency path="/educationCreditPhaseoutRoom" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency path="/educationCreditPhaseoutRoom" />
+                </Left>
+                <Right>
+                  <Dependency path="/educationCreditPhaseoutRange" />
+                </Right>
+              </GreaterThanOrEqual>
+            </When>
+            <Then>
+              <Dependency path="/tentativeAmericanOpportunityCredit" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Round>
+                <Divide>
+                  <Dividend>
+                    <Multiply>
+                      <Dependency path="/tentativeAmericanOpportunityCredit" />
+                      <Dependency path="/educationCreditPhaseoutRoom" />
+                    </Multiply>
+                  </Dividend>
+                  <Divisors>
+                    <Dependency path="/educationCreditPhaseoutRange" />
+                  </Divisors>
+                </Divide>
+              </Round>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/lifetimeLearningCreditAfterPhaseout">
+      <Name>Line 18: lifetime learning credit after the income limit</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Dependency path="/educationCreditPhaseoutRoom" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency path="/educationCreditPhaseoutRoom" />
+                </Left>
+                <Right>
+                  <Dependency path="/educationCreditPhaseoutRange" />
+                </Right>
+              </GreaterThanOrEqual>
+            </When>
+            <Then>
+              <Dependency path="/tentativeLifetimeLearningCredit" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Round>
+                <Divide>
+                  <Dividend>
+                    <Multiply>
+                      <Dependency path="/tentativeLifetimeLearningCredit" />
+                      <Dependency path="/educationCreditPhaseoutRoom" />
+                    </Multiply>
+                  </Dividend>
+                  <Divisors>
+                    <Dependency path="/educationCreditPhaseoutRange" />
+                  </Divisors>
+                </Divide>
+              </Round>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/refundableAmericanOpportunityCredit">
+      <Name>Line 8: refundable American opportunity credit</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="/refundableAmericanOpportunityCreditBarred" />
+                </IsComplete>
+                <Dependency path="/refundableAmericanOpportunityCreditBarred" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Round>
+                <Multiply>
+                  <Rational>40/100</Rational>
+                  <Dependency path="/americanOpportunityCreditAfterPhaseout" />
+                </Multiply>
+              </Round>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/educationCreditTaxLimit">
+      <Name>Credit Limit Worksheet line 6</Name>
+      <Description>Tax less the foreign tax, dependent care, elderly or disabled, and line 6l credits.</Description>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/totalTentativeTax" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/sched3Line1" />
+              <Dependency path="/cdccTotalCredit" />
+              <Dependency path="/totalEdc" />
+              <Dependency path="/sched3Line6l" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/nonrefundableEducationCredits">
+      <Name>Line 19: nonrefundable education credits</Name>
+      <Derived>
+        <Round>
+          <LesserOf>
+            <Add>
+              <Dependency path="/lifetimeLearningCreditAfterPhaseout" />
+              <Subtract>
+                <Minuend>
+                  <Dependency path="/americanOpportunityCreditAfterPhaseout" />
+                </Minuend>
+                <Subtrahends>
+                  <Dependency path="/refundableAmericanOpportunityCredit" />
+                </Subtrahends>
+              </Subtract>
+            </Add>
+            <Dependency path="/educationCreditTaxLimit" />
+          </LesserOf>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/educationCreditProblem">
+      <Name>A student's credit was entered but cannot be allowed</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/hasStudents" />
+            </When>
+            <Then>
+              <Any>
+                <GreaterThan>
+                  <Left>
+                    <Count>
+                      <Dependency path="/students/*/creditNotAllowed" />
+                    </Count>
+                  </Left>
+                  <Right>
+                    <Int>0</Int>
+                  </Right>
+                </GreaterThan>
+                <Not>
+                  <Dependency path="/educationCreditsAllowed" />
+                </Not>
+              </Any>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+  </Facts>
+</FactDictionaryModule>

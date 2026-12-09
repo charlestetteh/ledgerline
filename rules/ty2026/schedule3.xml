@@ -56,7 +56,8 @@
       <Description>Schedule 3 Line 3: PLACEHOLDER</Description>
       <Export downstreamFacts="true" />
       <Derived>
-        <Dollar>0</Dollar>
+        <!-- Form 8863 line 19 -->
+        <Dependency path="/nonrefundableEducationCredits" />
       </Derived>
     </Fact>
 

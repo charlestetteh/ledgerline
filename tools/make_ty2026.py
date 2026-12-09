@@ -304,7 +304,17 @@ CDCC_RATE_2026 = f"""<Derived>
       </Derived>"""
 
 # (module, fact path, new <Derived> block, why)
+def _just(path: str, why: str) -> str:
+    return f"""<Derived>
+        <!-- {why} -->
+        <Dependency path="{path}" />
+      </Derived>"""
+
+
 NEW_DERIVED = [
+    ("schedule3", "/sched3Line3", _just("/nonrefundableEducationCredits", "Form 8863 line 19"), "Form 8863"),
+    ("taxCalculations", "/americanOpportunityCredit",
+     _just("/refundableAmericanOpportunityCredit", "Form 8863 line 8"), "Form 8863"),
     ("taxCalculations", "/qualifiedBusinessIncomeDeduction", QBI_DEDUCTION, "IRC 199A, Form 8995"),
     ("cdcc", "/cdccCareExpensesDecimalAmount", CDCC_RATE_2026, "IRC 21(a)(2) for 2026"),
 ]

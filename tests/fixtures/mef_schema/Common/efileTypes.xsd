@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STAND-IN written for Ledgerline's tests. Not an IRS schema. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.irs.gov/efile"
+            targetNamespace="http://www.irs.gov/efile" elementFormDefault="qualified">
+  <xsd:simpleType name="SSNType"><xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]{9}"/></xsd:restriction></xsd:simpleType>
+  <xsd:simpleType name="EINType"><xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]{9}"/></xsd:restriction></xsd:simpleType>
+  <xsd:simpleType name="USAmountType"><xsd:restriction base="xsd:integer"><xsd:totalDigits value="15"/></xsd:restriction></xsd:simpleType>
+  <xsd:simpleType name="CheckboxType"><xsd:restriction base="xsd:string"><xsd:enumeration value="X"/></xsd:restriction></xsd:simpleType>
+  <xsd:simpleType name="NameControlType"><xsd:restriction base="xsd:string"><xsd:pattern value="[A-Z\-]{1,4}"/></xsd:restriction></xsd:simpleType>
+</xsd:schema>

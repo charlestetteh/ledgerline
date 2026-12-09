@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STAND-IN written for Ledgerline's tests. Not an IRS schema. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.irs.gov/efile"
+            targetNamespace="http://www.irs.gov/efile" elementFormDefault="qualified">
+  <xsd:include schemaLocation="../Common/efileTypes.xsd"/>
+  <xsd:element name="StandInW2">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="EmployerEIN" type="EINType"/>
+        <xsd:element name="EmployerName" minOccurs="0">
+          <xsd:complexType><xsd:sequence>
+            <xsd:element name="BusinessNameLine1Txt" type="xsd:string"/>
+          </xsd:sequence></xsd:complexType>
+        </xsd:element>
+        <xsd:element name="WagesAmt" type="USAmountType"/>
+        <xsd:element name="RetirementPlanInd" type="CheckboxType" minOccurs="0"/>
+      </xsd:sequence>
+      <xsd:attribute name="documentId" type="xsd:string" use="required"/>
+    </xsd:complexType>
+  </xsd:element>
+</xsd:schema>

@@ -1,0 +1,27 @@
+name = "StandInW2"
+verified = true
+each = "/formW2s"
+
+[[item]]
+xml = "EmployerEIN"
+fact = "ein"
+type = "ein"
+required = true
+
+[[item]]
+xml = "EmployerName"
+  [[item.item]]
+  xml = "BusinessNameLine1Txt"
+  fact = "mefEmployerNameLine1"
+  max = 75
+
+[[item]]
+xml = "WagesAmt"
+fact = "wages"
+type = "amount"
+required = true
+
+[[item]]
+xml = "RetirementPlanInd"
+fact = "retirementPlan"
+type = "checkbox"

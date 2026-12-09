@@ -1,0 +1,142 @@
+# Form W-2, one document per W-2 entered. PROVISIONAL: see return.toml.
+name = "IRSW2"
+verified = false
+each = "/formW2s"
+
+[[item]]
+xml = "EmployeeSSN"
+fact = "usedTin"
+type = "ssn"
+required = true
+
+[[item]]
+xml = "EmployerEIN"
+fact = "ein"
+type = "ein"
+required = true
+
+[[item]]
+xml = "EmployerNameControlTxt"
+fact = "mefEmployerNameLine1"
+type = "name_control"
+required = true                 # business name controls follow different rules from personal ones; to revisit
+
+[[item]]
+xml = "EmployerName"
+  [[item.item]]
+  xml = "BusinessNameLine1Txt"
+  fact = "mefEmployerNameLine1"
+  max = 75
+  required = true
+
+[[item]]
+xml = "EmployerUSAddress"
+  [[item.item]]
+  xml = "AddressLine1Txt"
+  fact = "employerAddress"
+  part = "streetAddress"
+  max = 35
+  required = true
+  [[item.item]]
+  xml = "CityNm"
+  fact = "employerAddress"
+  part = "city"
+  max = 22
+  required = true
+  [[item.item]]
+  xml = "StateAbbreviationCd"
+  fact = "employerAddress"
+  part = "stateOrProvence"
+  required = true
+  [[item.item]]
+  xml = "ZIPCd"
+  fact = "mefEmployerAddressZip"
+  type = "zip"
+  required = true
+
+[[item]]
+xml = "WagesAmt"                      # box 1
+fact = "wages"
+type = "amount"
+required = true
+
+[[item]]
+xml = "WithholdingAmt"                # box 2
+fact = "federalWithholding"
+type = "amount"
+
+[[item]]
+xml = "SocialSecurityWagesAmt"        # box 3
+fact = "oasdiWages"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "SocialSecurityTaxAmt"          # box 4
+fact = "oasdiWithholding"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "MedicareWagesAndTipsAmt"       # box 5
+fact = "medicareWages"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "MedicareTaxWithheldAmt"        # box 6
+fact = "medicareWithholding"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "SocialSecurityTipsAmt"         # box 7
+fact = "oasdiTips"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "AllocatedTipsAmt"              # box 8
+fact = "allocatedTips"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "StatutoryEmployeeInd"          # box 13
+fact = "statutoryEmployee"
+type = "checkbox"
+
+[[item]]
+xml = "RetirementPlanInd"
+fact = "retirementPlan"
+type = "checkbox"
+
+[[item]]
+xml = "ThirdPartySickPayInd"
+fact = "thirdPartySickPay"
+type = "checkbox"
+
+[[item]]
+xml = "W2StateLocalTaxGrp"
+  [[item.item]]
+  xml = "W2StateTaxGrp"
+    [[item.item.item]]
+    xml = "StateAbbreviationCd"
+    fact = "xmlStateCd"
+    [[item.item.item]]
+    xml = "EmployerStateIdNum"
+    fact = "stateEmployerId"
+    [[item.item.item]]
+    xml = "StateWagesAmt"
+    fact = "stateWages"
+    type = "amount"
+    omit = "zero"
+    [[item.item.item]]
+    xml = "StateIncomeTaxAmt"
+    fact = "stateWithholding"
+    type = "amount"
+    omit = "zero"
+
+[[item]]
+xml = "StandardOrNonStandardCd"
+fact = "standardOrNonStandardCd"

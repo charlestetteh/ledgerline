@@ -22,4 +22,6 @@ Run the tests: `python3 -m pytest -q`
 
 Run the entry app: `python3 -m ledgerline.app` (see [docs/app.md](docs/app.md))
 
+E-file output: a framework and a provisional mapping, not yet usable for filing (see [docs/mef.md](docs/mef.md))
+
 Rule: this repository holds code and invented test data only. No client data, ever.

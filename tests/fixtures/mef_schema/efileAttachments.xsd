@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STAND-IN written for Ledgerline's tests. Not an IRS schema. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.irs.gov/efile"
+            targetNamespace="http://www.irs.gov/efile" elementFormDefault="qualified">
+  <xsd:include schemaLocation="Common/efileTypes.xsd"/>
+  <xsd:element name="IRSSubmissionManifest">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="SubmissionId"><xsd:simpleType><xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]{13}[a-z0-9]{7}"/></xsd:restriction></xsd:simpleType></xsd:element>
+      <xsd:element name="EFIN"><xsd:simpleType><xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]{6}"/></xsd:restriction></xsd:simpleType></xsd:element>
+      <xsd:element name="TaxYr" type="xsd:gYear"/>
+      <xsd:element name="TIN" type="SSNType"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+</xsd:schema>

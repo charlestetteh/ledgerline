@@ -1,0 +1,408 @@
+# The outer shape of a Form 1040 e-file return for tax year 2026.
+#
+# PROVISIONAL. Element and attribute names here and in the document files were written from
+# memory of earlier years' schemas, before the 2026 schema package was available to us. Nothing
+# in this folder may be relied on until it has been compared with the package (run
+# tools/check_mef_mapping.py) and `verified` is switched to true by a person. The software
+# refuses to package a return for filing while any part it uses is unverified.
+
+namespace = "http://www.irs.gov/efile"
+root = "Return"
+return_version = "2026v5.0"     # release memo of 2026-11-05 names version 5.0; confirm the exact string in the package
+verified = false
+documents = ["irs1040", "irsw2"]          # in the order they are written inside ReturnData
+
+[attributes]
+return_version = "returnVersion"
+document_count = "documentCnt"
+document_id = "documentId"
+binary_attachment_count = "binaryAttachmentCnt"
+
+[schema_files]
+return = "Return1040.xsd"
+manifest = "efileAttachments.xsd"
+
+# ---------------------------------------------------------------- forms a return may call for
+# When the fact passes its test and no mapped document has that name, the return cannot be filed
+# from this software yet. Add the document's mapping file, list it in `documents`, and the
+# blocker goes away by itself.
+
+[[requires]]
+form = "Schedule 1"
+document = "IRS1040Schedule1"
+fact = "/requiresSchedule1"
+
+[[requires]]
+form = "Schedule 1"
+document = "IRS1040Schedule1"
+fact = "/businessIncome"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule 1"
+document = "IRS1040Schedule1"
+fact = "/deductibleSelfEmploymentTax"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule 1-A"
+document = "IRS1040Schedule1A"
+fact = "/schedule1ATotalDeductions"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule 2"
+document = "IRS1040Schedule2"
+fact = "/requiresSchedule2"
+
+[[requires]]
+form = "Schedule 2"
+document = "IRS1040Schedule2"
+fact = "/selfEmploymentTax"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule 3"
+document = "IRS1040Schedule3"
+fact = "/hasSchedule3"
+
+[[requires]]
+form = "Schedule 3"
+document = "IRS1040Schedule3"
+fact = "/nonrefundableEducationCredits"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule C"
+document = "IRS1040ScheduleC"
+fact = "/businesses"
+test = "any"
+
+[[requires]]
+form = "Schedule SE"
+document = "IRS1040ScheduleSE"
+fact = "/selfEmploymentTax"
+test = "nonzero"
+
+[[requires]]
+form = "Form 8995 (qualified business income)"
+document = "IRS8995"
+fact = "/qualifiedBusinessIncomeDeduction"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule 8812"
+document = "IRS1040Schedule8812"
+fact = "/totalCtcAndOdc"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule 8812"
+document = "IRS1040Schedule8812"
+fact = "/additionalCtc"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule EIC"
+document = "IRS1040ScheduleEIC"
+fact = "/numEitcQualifyingChildren"
+test = "nonzero"
+
+[[requires]]
+form = "Form 8863"
+document = "IRS8863"
+fact = "/nonrefundableEducationCredits"
+test = "nonzero"
+
+[[requires]]
+form = "Form 8863"
+document = "IRS8863"
+fact = "/refundableAmericanOpportunityCredit"
+test = "nonzero"
+
+[[requires]]
+form = "Form 8867"
+document = "IRS8867"
+fact = "/form8867Required"
+
+[[requires]]
+form = "Form 2441"
+document = "IRS2441"
+fact = "/shouldSubmitForm2441"
+
+[[requires]]
+form = "Form 1099-R"
+document = "IRS1099R"
+fact = "/form1099Rs"
+test = "any"
+
+[[requires]]
+form = "Form 8889 (HSA)"
+document = "IRS8889"
+fact = "/hsaDistributions"
+test = "any"
+
+[[requires]]
+form = "Form 8962"
+document = "IRS8962"
+fact = "/1095As"
+test = "any"
+
+# ---------------------------------------------------------------- return header
+
+[header]
+name = "ReturnHeader"
+
+[[header.item]]
+xml = "ReturnTs"
+param = "returnTimestamp"
+type = "timestamp"
+required = true
+
+[[header.item]]
+xml = "TaxYr"
+fact = "/taxYear"
+type = "int"
+required = true
+
+[[header.item]]
+xml = "TaxPeriodBeginDt"
+param = "taxPeriodBegin"
+type = "date"
+required = true
+
+[[header.item]]
+xml = "TaxPeriodEndDt"
+param = "taxPeriodEnd"
+type = "date"
+required = true
+
+[[header.item]]
+xml = "SoftwareId"
+param = "softwareId"
+required = true
+
+[[header.item]]
+xml = "SoftwareVersionNum"
+param = "softwareVersion"
+
+[[header.item]]
+xml = "OriginatorGrp"
+  [[header.item.item]]
+  xml = "EFIN"
+  fact = "/eroEfin"
+  required = true
+  [[header.item.item]]
+  xml = "OriginatorTypeCd"
+  value = "ERO"
+
+[[header.item]]
+xml = "PINTypeCd"
+value = "Practitioner"
+
+[[header.item]]
+xml = "JuratDisclosureCd"
+value = "Practitioner PIN"
+
+[[header.item]]
+xml = "PrimaryPINEnteredByCd"
+fact = "/primaryFilerPinEntry"
+type = "code"
+codes = { eroEnters = "ERO", taxpayerEnters = "Taxpayer" }
+required = true
+
+[[header.item]]
+xml = "SpousePINEnteredByCd"
+when = "/isFilingStatusMFJ"
+fact = "/secondaryFilerPinEntry"
+type = "code"
+codes = { eroEnters = "ERO", taxpayerEnters = "Taxpayer" }
+required = true
+
+[[header.item]]
+xml = "PrimarySignaturePIN"
+fact = "/primaryFilerSignaturePin"
+required = true
+
+[[header.item]]
+xml = "SpouseSignaturePIN"
+when = "/isFilingStatusMFJ"
+fact = "/secondaryFilerSignaturePin"
+required = true
+
+[[header.item]]
+xml = "PrimarySignatureDt"
+fact = "/primaryFilerSigned8879On"
+type = "date"
+required = true
+
+[[header.item]]
+xml = "SpouseSignatureDt"
+when = "/isFilingStatusMFJ"
+fact = "/secondaryFilerSigned8879On"
+type = "date"
+required = true
+
+[[header.item]]
+xml = "ReturnTypeCd"
+value = "1040"
+
+[[header.item]]
+xml = "Filer"
+  [[header.item.item]]
+  xml = "PrimarySSN"
+  fact = "/primaryFiler/tin"
+  type = "ssn"
+  required = true
+  [[header.item.item]]
+  xml = "SpouseSSN"
+  when = "/xmlShouldIncludeSpouseTIN"
+  fact = "/secondaryFiler/tin"
+  type = "ssn"
+  [[header.item.item]]
+  xml = "NameLine1Txt"
+  fact = "/primaryFiler/mefFullName"
+  max = 35
+  required = true
+  [[header.item.item]]
+  xml = "PrimaryNameControlTxt"
+  fact = "/primaryFiler/lastName"
+  type = "name_control"
+  required = true
+  [[header.item.item]]
+  xml = "SpouseNameControlTxt"
+  when = "/xmlShouldIncludeSpouseNameControlTxt"
+  fact = "/secondaryFiler/lastName"
+  type = "name_control"
+  [[header.item.item]]
+  xml = "USAddress"
+    [[header.item.item.item]]
+    xml = "AddressLine1Txt"
+    fact = "/streetAddressAs1Line"
+    max = 35
+    required = true
+    [[header.item.item.item]]
+    xml = "CityNm"
+    fact = "/address"
+    part = "city"
+    max = 22
+    required = true
+    [[header.item.item.item]]
+    xml = "StateAbbreviationCd"
+    fact = "/address"
+    part = "stateOrProvence"
+    required = true
+    [[header.item.item.item]]
+    xml = "ZIPCd"
+    fact = "/mefAddressZip"
+    type = "zip"
+    required = true
+
+[[header.item]]
+xml = "PractitionerPINGrp"
+  [[header.item.item]]
+  xml = "EFIN"
+  fact = "/eroEfin"
+  required = true
+  [[header.item.item]]
+  xml = "PIN"
+  fact = "/eroPin"
+  required = true
+
+[[header.item]]
+xml = "PaidPreparerInformationGrp"
+  [[header.item.item]]
+  xml = "PTIN"
+  fact = "/paidPreparerPtin"
+  required = true
+  [[header.item.item]]
+  xml = "PreparerPersonNm"
+  fact = "/paidPreparerName"
+  max = 35
+  required = true
+  [[header.item.item]]
+  xml = "PreparerFirmEIN"
+  fact = "/paidPreparerFirmEin"
+  type = "ein"
+  [[header.item.item]]
+  xml = "PreparerFirmName"
+    [[header.item.item.item]]
+    xml = "BusinessNameLine1Txt"
+    fact = "/paidPreparerFirmName"
+    max = 75
+  [[header.item.item]]
+  xml = "PreparerUSAddress"
+    [[header.item.item.item]]
+    xml = "AddressLine1Txt"
+    fact = "/paidPreparerFirmAddress"
+    part = "streetAddress"
+    max = 35
+    [[header.item.item.item]]
+    xml = "CityNm"
+    fact = "/paidPreparerFirmAddress"
+    part = "city"
+    max = 22
+    [[header.item.item.item]]
+    xml = "StateAbbreviationCd"
+    fact = "/paidPreparerFirmAddress"
+    part = "stateOrProvence"
+    [[header.item.item.item]]
+    xml = "ZIPCd"
+    fact = "/paidPreparerFirmAddress"
+    part = "postalCode"
+    type = "zip"
+  [[header.item.item]]
+  xml = "PhoneNum"
+  fact = "/paidPreparerPhone"
+  type = "phone"
+  [[header.item.item]]
+  xml = "SelfEmployedInd"
+  fact = "/paidPreparerIsSelfEmployed"
+  type = "checkbox"
+
+# ---------------------------------------------------------------- submission manifest
+
+[manifest]
+name = "IRSSubmissionManifest"
+
+[[manifest.item]]
+xml = "SubmissionId"
+param = "submissionId"
+required = true
+
+[[manifest.item]]
+xml = "EFIN"
+param = "efin"
+required = true
+
+[[manifest.item]]
+xml = "TaxYr"
+fact = "/taxYear"
+type = "int"
+required = true
+
+[[manifest.item]]
+xml = "GovernmentCd"
+value = "IRS"
+
+[[manifest.item]]
+xml = "FederalSubmissionTypeCd"
+value = "1040"
+
+[[manifest.item]]
+xml = "TaxPeriodBeginDt"
+param = "taxPeriodBegin"
+type = "date"
+required = true
+
+[[manifest.item]]
+xml = "TaxPeriodEndDt"
+param = "taxPeriodEnd"
+type = "date"
+required = true
+
+[[manifest.item]]
+xml = "TIN"
+fact = "/primaryFiler/tin"
+type = "ssn"
+required = true

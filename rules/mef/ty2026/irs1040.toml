@@ -1,0 +1,338 @@
+# Form 1040, main form. PROVISIONAL: see return.toml. Lines are in form order.
+name = "IRS1040"
+verified = false
+
+[[item]]
+xml = "IndividualReturnFilingStatusCd"
+fact = "/filingStatus"
+type = "code"
+codes = { single = "1", marriedFilingJointly = "2", marriedFilingSeparately = "3", headOfHousehold = "4", qualifiedSurvivingSpouse = "5" }
+required = true
+
+[[item]]
+xml = "VirtualCurAcquiredDurTYInd"
+value = "false"            # digital assets: the software has no entry for them, so a "yes" return is out of scope
+
+[[item]]
+xml = "PrimaryBlindInd"
+fact = "/primaryFiler/isBlind"
+type = "checkbox"
+
+[[item]]
+xml = "Primary65OrOlderInd"
+fact = "/primaryFiler/age65OrOlder"
+type = "checkbox"
+
+[[item]]
+xml = "SpouseBlindInd"
+when = "/isFilingStatusMFJ"
+fact = "/secondaryFiler/isBlind"
+type = "checkbox"
+
+[[item]]
+xml = "Spouse65OrOlderInd"
+when = "/isFilingStatusMFJ"
+fact = "/secondaryFiler/age65OrOlder"
+type = "checkbox"
+
+[[item]]
+xml = "TotalExemptPrimaryAndSpouseCnt"
+fact = "/totalExemptPrimaryAndSpouseCount"
+type = "int"
+
+[[item]]
+xml = "DependentDetail"
+each = "/familyAndHousehold"
+when = "isClaimedDependent"
+  [[item.item]]
+  xml = "DependentFirstNm"
+  fact = "firstName"
+  max = 20
+  required = true
+  [[item.item]]
+  xml = "DependentLastNm"
+  fact = "lastName"
+  max = 25
+  required = true
+  [[item.item]]
+  xml = "DependentNameControlTxt"
+  fact = "lastName"
+  type = "name_control"
+  required = true
+  [[item.item]]
+  xml = "DependentSSN"
+  fact = "tin"
+  type = "ssn"
+  required = true
+  [[item.item]]
+  xml = "DependentRelationshipCd"
+  fact = "relationship"
+  required = true              # the schema wants its own code list; the mapping from our values is still to do
+  [[item.item]]
+  xml = "EligibleForChildTaxCreditInd"
+  fact = "isClaimedForCTC"
+  type = "checkbox"
+  [[item.item]]
+  xml = "EligibleForODCInd"
+  fact = "isClaimedForODC"
+  type = "checkbox"
+
+[[item]]
+xml = "TotalExemptionsCnt"
+fact = "/totalExemptionsCount"
+type = "int"
+
+[[item]]
+xml = "WagesAmt"                      # line 1a
+fact = "/wages"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "WagesSalariesAndTipsAmt"       # line 1z
+fact = "/employerIncomeSubtotal"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TaxExemptInterestAmt"          # 2a
+fact = "/taxExemptInterest"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TaxableInterestAmt"            # 2b
+fact = "/interestIncome"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "IRADistributionsAmt"           # 4a
+fact = "/iraDistributions"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TaxableIRAAmt"                 # 4b
+fact = "/taxableIraDistributions"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "PensionsAnnuitiesAmt"          # 5a
+fact = "/pensionsAndAnnuities"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalTaxablePensionsAmt"       # 5b
+fact = "/taxablePensionsAndAnnuities"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "SocSecBnftAmt"                 # 6a
+fact = "/socialSecurityBenefits"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TaxableSocSecAmt"              # 6b
+fact = "/taxableSocialSecurityBenefits"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalAdditionalIncomeAmt"      # 8, from Schedule 1
+fact = "/otherIncome"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalIncomeAmt"                # 9
+fact = "/totalIncome"
+type = "amount"
+required = true
+
+[[item]]
+xml = "TotalAdjustmentsAmt"           # 10
+fact = "/adjustmentsToIncome"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "AdjustedGrossIncomeAmt"        # 11
+fact = "/agi"
+type = "amount"
+required = true
+
+[[item]]
+xml = "TotalItemizedOrStandardDedAmt" # 12
+fact = "/standardOrItemizedDeductions"
+type = "amount"
+required = true
+
+[[item]]
+xml = "QualifiedBusinessIncomeDedAmt" # 13a
+fact = "/qualifiedBusinessIncomeDeduction"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "Schedule1ADeductionAmt"        # 13b: the 2026 name is a guess; no earlier schema had this line
+fact = "/schedule1ATotalDeductions"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalDeductionsAmt"            # 14
+fact = "/totalDeductions"
+type = "amount"
+required = true
+
+[[item]]
+xml = "TaxableIncomeAmt"              # 15
+fact = "/taxableIncome"
+type = "amount"
+required = true
+
+[[item]]
+xml = "TaxAmt"                        # 16
+fact = "/tentativeTaxFromTaxableIncome"
+type = "amount"
+required = true
+
+[[item]]
+xml = "TotalTaxBeforeCrAndOthTaxesAmt" # 18
+fact = "/totalTentativeTax"
+type = "amount"
+
+[[item]]
+xml = "CTCODCAmt"                     # 19
+fact = "/totalCtcAndOdc"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalNonrefundableCreditsAmt"  # 20, from Schedule 3
+fact = "/line8OfSchedule3"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalCreditsAmt"               # 21
+fact = "/nonRefundableCredits"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TaxLessCreditsAmt"             # 22
+fact = "/taxLessNonRefundableCredits"
+type = "amount"
+
+[[item]]
+xml = "TotalOtherTaxesAmt"            # 23, from Schedule 2
+fact = "/line21OfSchedule2"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalTaxAmt"                   # 24
+fact = "/totalTax"
+type = "amount"
+required = true
+
+[[item]]
+xml = "FormW2WithheldTaxAmt"          # 25a
+fact = "/formW2Withholding"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "Form1099WithheldTaxAmt"        # 25b
+fact = "/form1099Withholding"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "WithholdingTaxAmt"             # 25d
+fact = "/totalWithholding"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "EstimatedTaxPaymentsAmt"       # 26
+fact = "/estimatedTaxPaymentWritable"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "EarnedIncomeCreditAmt"         # 27
+fact = "/earnedIncomeCredit"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "AdditionalChildTaxCreditAmt"   # 28
+fact = "/additionalCtc"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "RefundableAmerOppCreditAmt"    # 29
+fact = "/refundableAmericanOpportunityCredit"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "RefundableCreditsAmt"          # 32
+fact = "/totalOtherPaymentsRefundableCredits"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TotalPaymentsAmt"              # 33
+fact = "/totalPayments"
+type = "amount"
+required = true
+
+[[item]]
+xml = "OverpaidAmt"                   # 34
+fact = "/overpayment"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "RefundAmt"                     # 35a
+fact = "/overpayment"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "RoutingTransitNum"             # 35b
+when = "/refundViaAch"
+fact = "/bankAccount"
+part = "routingNumber"
+required = true
+
+[[item]]
+xml = "BankAccountTypeCd"             # 35c
+when = "/refundViaAch"
+fact = "/bankAccount"
+part = "accountType"
+type = "code"
+codes = { Checking = "1", Savings = "2" }
+required = true
+
+[[item]]
+xml = "DepositorAccountNum"           # 35d
+when = "/refundViaAch"
+fact = "/bankAccount"
+part = "accountNumber"
+required = true
+
+[[item]]
+xml = "OwedAmt"                       # 37
+fact = "/balanceDue"
+type = "amount"
+omit = "zero"

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STAND-IN written for Ledgerline's tests. Not an IRS schema. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.irs.gov/efile"
+            targetNamespace="http://www.irs.gov/efile" elementFormDefault="qualified">
+  <xsd:include schemaLocation="../Common/efileTypes.xsd"/>
+  <xsd:element name="StandIn1040">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="FilingStatusCd">
+          <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:pattern value="[1-5]"/></xsd:restriction></xsd:simpleType>
+        </xsd:element>
+        <xsd:element name="PrimaryBlindInd" type="CheckboxType" minOccurs="0"/>
+        <xsd:element name="DependentDetail" type="DependentDetailType" minOccurs="0" maxOccurs="unbounded"/>
+        <xsd:element name="WagesAmt" type="USAmountType" minOccurs="0"/>
+        <xsd:element name="TaxableInterestAmt" type="USAmountType" minOccurs="0"/>
+        <xsd:element name="AdjustedGrossIncomeAmt" type="USAmountType"/>
+        <xsd:element name="TotalTaxAmt" type="USAmountType"/>
+        <xsd:element name="RefundAmt" type="USAmountType" minOccurs="0"/>
+      </xsd:sequence>
+      <xsd:attribute name="documentId" type="xsd:string" use="required"/>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:complexType name="DependentDetailType">
+    <xsd:sequence>
+      <xsd:element name="DependentFirstNm" type="xsd:string"/>
+      <xsd:element name="DependentSSN" type="SSNType"/>
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:schema>

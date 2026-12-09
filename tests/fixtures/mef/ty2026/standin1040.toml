@@ -1,0 +1,56 @@
+name = "StandIn1040"
+verified = true
+
+[[item]]
+xml = "FilingStatusCd"
+fact = "/filingStatus"
+type = "code"
+codes = { single = "1", marriedFilingJointly = "2", marriedFilingSeparately = "3", headOfHousehold = "4", qualifiedSurvivingSpouse = "5" }
+required = true
+
+[[item]]
+xml = "PrimaryBlindInd"
+fact = "/primaryFiler/isBlind"
+type = "checkbox"
+
+[[item]]
+xml = "DependentDetail"
+each = "/familyAndHousehold"
+when = "isClaimedDependent"
+  [[item.item]]
+  xml = "DependentFirstNm"
+  fact = "firstName"
+  [[item.item]]
+  xml = "DependentSSN"
+  fact = "tin"
+  type = "ssn"
+
+[[item]]
+xml = "WagesAmt"
+fact = "/wages"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "TaxableInterestAmt"
+fact = "/interestIncome"
+type = "amount"
+omit = "zero"
+
+[[item]]
+xml = "AdjustedGrossIncomeAmt"
+fact = "/agi"
+type = "amount"
+required = true
+
+[[item]]
+xml = "TotalTaxAmt"
+fact = "/totalTax"
+type = "amount"
+required = true
+
+[[item]]
+xml = "RefundAmt"
+fact = "/overpayment"
+type = "amount"
+omit = "zero"

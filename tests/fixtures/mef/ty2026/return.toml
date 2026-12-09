@@ -1,0 +1,70 @@
+namespace = "http://www.irs.gov/efile"
+return_version = "standin-1"
+verified = true
+documents = ["standin1040", "standinw2"]
+
+[attributes]
+return_version = "returnVersion"
+document_count = "documentCnt"
+document_id = "documentId"
+binary_attachment_count = "binaryAttachmentCnt"
+
+[schema_files]
+return = "Return1040.xsd"
+manifest = "efileAttachments.xsd"
+
+[[requires]]
+form = "Schedule C"
+document = "StandInScheduleC"
+fact = "/businesses"
+test = "any"
+
+[header]
+name = "ReturnHeader"
+[[header.item]]
+xml = "ReturnTs"
+param = "returnTimestamp"
+type = "timestamp"
+required = true
+[[header.item]]
+xml = "TaxYr"
+fact = "/taxYear"
+type = "int"
+[[header.item]]
+xml = "SoftwareId"
+param = "softwareId"
+required = true
+[[header.item]]
+xml = "Filer"
+  [[header.item.item]]
+  xml = "PrimarySSN"
+  fact = "/primaryFiler/tin"
+  type = "ssn"
+  required = true
+  [[header.item.item]]
+  xml = "NameLine1Txt"
+  fact = "/primaryFiler/mefFullName"
+  max = 35
+  [[header.item.item]]
+  xml = "PrimaryNameControlTxt"
+  fact = "/primaryFiler/lastName"
+  type = "name_control"
+
+[manifest]
+name = "IRSSubmissionManifest"
+[[manifest.item]]
+xml = "SubmissionId"
+param = "submissionId"
+required = true
+[[manifest.item]]
+xml = "EFIN"
+param = "efin"
+required = true
+[[manifest.item]]
+xml = "TaxYr"
+fact = "/taxYear"
+type = "int"
+[[manifest.item]]
+xml = "TIN"
+fact = "/primaryFiler/tin"
+type = "ssn"

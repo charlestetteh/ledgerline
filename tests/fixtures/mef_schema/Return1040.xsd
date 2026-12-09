@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STAND-IN written for Ledgerline's tests. Not an IRS schema. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.irs.gov/efile"
+            targetNamespace="http://www.irs.gov/efile" elementFormDefault="qualified">
+  <xsd:include schemaLocation="Common/efileTypes.xsd"/>
+  <xsd:include schemaLocation="Forms/StandIn1040.xsd"/>
+  <xsd:include schemaLocation="Forms/StandInW2.xsd"/>
+  <xsd:element name="Return">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="ReturnHeader">
+          <xsd:complexType>
+            <xsd:sequence>
+              <xsd:element name="ReturnTs" type="xsd:dateTime"/>
+              <xsd:element name="TaxYr" type="xsd:gYear"/>
+              <xsd:element name="SoftwareId"><xsd:simpleType><xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]{8}"/></xsd:restriction></xsd:simpleType></xsd:element>
+              <xsd:element name="Filer">
+                <xsd:complexType><xsd:sequence>
+                  <xsd:element name="PrimarySSN" type="SSNType"/>
+                  <xsd:element name="NameLine1Txt" type="xsd:string"/>
+                  <xsd:element name="PrimaryNameControlTxt" type="NameControlType"/>
+                </xsd:sequence></xsd:complexType>
+              </xsd:element>
+            </xsd:sequence>
+            <xsd:attribute name="binaryAttachmentCnt" type="xsd:integer" use="required"/>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="ReturnData">
+          <xsd:complexType>
+            <xsd:sequence>
+              <xsd:element ref="StandIn1040"/>
+              <xsd:element ref="StandInW2" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence>
+            <xsd:attribute name="documentCnt" type="xsd:integer" use="required"/>
+          </xsd:complexType>
+        </xsd:element>
+      </xsd:sequence>
+      <xsd:attribute name="returnVersion" type="xsd:string" use="required"/>
+    </xsd:complexType>
+  </xsd:element>
+</xsd:schema>

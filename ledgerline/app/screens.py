@@ -91,7 +91,7 @@ SECTIONS = (
     Section("adjustments", "Adjustments and savings",
             top=("/hadStudentLoanInterestPayments", "/studentLoansQualify", "/studentLoanInterestAmount",
                  "/wasK12Educators", "/primaryEducatorExpensesWritable", "/secondaryEducatorExpensesWritable",
-                 "/paidEstimatedTaxesOrFromLastYear", "/estimatedTaxPaymentWritable"),
+                 "/paidEstimatedTaxesOrFromLastYear", "/estimatedTaxPaymentWritable", "/charitableCashContributions"),
             items=(Items("/hsaDistributions", "HSA distribution",
                          first=("filer", "writableTrusteeName", "writableGrossDistribution", "hsaDistributionCode",
                                 "writableQualifiedMedExpenses")),),

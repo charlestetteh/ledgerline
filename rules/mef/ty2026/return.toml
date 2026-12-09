@@ -148,6 +148,12 @@ document = "IRS8962"
 fact = "/1095As"
 test = "any"
 
+[[requires]]
+form = "the non-itemizer charitable deduction (its 2026 element is not known yet)"
+document = "CharitableDeductionElementUnknown"
+fact = "/charitableDeductionForNonItemizers"
+test = "nonzero"
+
 # ---------------------------------------------------------------- return header
 
 [header]

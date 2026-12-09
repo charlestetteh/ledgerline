@@ -139,6 +139,11 @@ ADDED_TERMS = [
      "Form 1040: qualified business income deduction (IRC 199A)"),
     ("taxCalculations", "/totalDeductions", "/qualifiedBusinessIncomeDeduction", "/schedule1ATotalDeductions",
      "Schedule 1-A deductions reduce taxable income (IRC 63(b)(5)-(7), 151(d)(5)(C))"),
+    ("taxCalculations", "/totalDeductions", "/schedule1ATotalDeductions", "/charitableDeductionForNonItemizers",
+     "Cash gifts by non-itemizers reduce taxable income (IRC 63(b)(4), 170(p))"),
+    ("familyAndHousehold", "/familyAndHousehold/*/eligibleCtc", "../ssnValidForEmployment", "/ctcTaxpayerHasSsn",
+     "No child tax credit unless a filer has a qualifying SSN (IRC 24(h)(7)); the child then counts for the "
+     "credit for other dependents, which the existing rule for that credit already does"),
     ("income", "/otherIncome", "/schedule1TotalOtherIncome", "/businessIncome",
      "Schedule 1 line 3 flows to Form 1040 line 8 with the other additional income"),
     ("taxCalculations", "/adjustmentsToIncomeExcludingStudentLoanInterest", "/educatorExpensesAdjustment",
@@ -325,8 +330,6 @@ NEW_DERIVED = [
 NOT_YET_2026 = {
     "ptc": "Premium tax credit: 2026 applicable percentages, poverty lines, and repayment rules differ.",
     "constants:/alaskaPfdAmountDividendPortion": "Alaska PFD amounts are the 2024 figures.",
-    "ctcOdc": "OBBBA requires the taxpayer (one spouse on a joint return) to have a work-valid SSN; not enforced.",
-    "charitable": "The 2026 deduction for cash gifts by non-itemizers ($1,000, $2,000 joint) is not built.",
     "hsa": "2026 eligibility changes (bronze and catastrophic plans, direct primary care) are not built.",
     "mef": "Form line numbers and XML mappings are still the 2024 ones.",
 }

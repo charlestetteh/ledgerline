@@ -3881,6 +3881,7 @@
             </Right>
           </Equal>
           <Dependency path="../ssnValidForEmployment" />
+          <Dependency path="/ctcTaxpayerHasSsn" />
         </All>
       </Derived>
     </Fact>

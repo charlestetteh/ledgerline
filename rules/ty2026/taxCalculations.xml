@@ -232,6 +232,7 @@
             <Dependency path="/standardOrItemizedDeductions" />
             <Dependency path="/qualifiedBusinessIncomeDeduction" />
             <Dependency path="/schedule1ATotalDeductions" />
+            <Dependency path="/charitableDeductionForNonItemizers" />
           </Add>
         </Round>
       </Derived>

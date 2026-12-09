@@ -41,6 +41,8 @@ FORMS = (
         ("12", "Standard deduction or itemized deductions", "/standardOrItemizedDeductions"),
         ("13a", "Qualified business income deduction", "/qualifiedBusinessIncomeDeduction"),
         ("13b", "Additional deductions from Schedule 1-A", "/schedule1ATotalDeductions"),
+        ("", "Charitable deduction for non-itemizers (line number to confirm on the 2026 form)",
+         "/charitableDeductionForNonItemizers"),
         ("14", "Total deductions", "/totalDeductions"),
         ("15", "Taxable income", "/taxableIncome"),
         ("16", "Tax", "/tentativeTaxFromTaxableIncome"),

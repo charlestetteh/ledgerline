@@ -1476,6 +1476,7 @@
             <Subtrahends>
               <Dependency path="/standardOrItemizedDeductions" />
               <Dependency path="/schedule1ATotalDeductions" />
+              <Dependency path="/charitableDeductionForNonItemizers" />
             </Subtrahends>
           </Subtract>
         </GreaterOf>

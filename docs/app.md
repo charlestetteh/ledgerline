@@ -1,0 +1,51 @@
+# The local app
+
+A browser-based entry program that runs only on the preparer's own computer.
+
+## Running it
+
+    python3 -m pip install cryptography starlette uvicorn jinja2
+    python3 -m ledgerline.app --vault ~/Ledgerline/clients.vault
+
+Then open http://127.0.0.1:8765 in a browser. Stop it with Ctrl-C in the terminal.
+
+The first run asks for a passphrase (12 characters or more) and creates the client file. **The
+passphrase cannot be recovered.** If it is lost, the returns in the file are lost with it. Write it
+down and keep it somewhere other than the computer.
+
+Keep the client file out of iCloud, Dropbox and similar synced folders. `~/Ledgerline/` is the
+default because it is not synced. Back the file up to an encrypted drive.
+
+## What it does
+
+- A list of returns, each stored encrypted (see `ledgerline/vault.py`).
+- Entry screens grouped by subject. Each field is checked as it is entered and saved at once.
+  A refused entry says why and is not stored.
+- A results panel beside every screen: federal AGI, taxable income, tax, payments, refund or amount
+  owed, and the Ohio and school district figures. A figure shows "needs answers" until every
+  question behind it is answered.
+- "Questions still needed": the unanswered entries that stand between the return and its figures.
+- Warnings when a return uses something the rules do not yet cover (see `docs/ty2026.md`).
+
+## What it does not do yet
+
+- It does not file anything. Nothing leaves the computer.
+- It does not print forms or produce the e-file XML. Those come next.
+- Field names come straight from the rule dictionary and some read awkwardly. "More entries" lists
+  hold rarely used fields that have not been sorted into screens.
+- One preparer, one browser at a time.
+
+## Safety choices
+
+- The server listens on 127.0.0.1 only and refuses requests addressed to any other host name.
+- Every request needs the session cookie; every change also needs a token carried by the page.
+- The file locks after 15 minutes without activity, and on "Lock".
+- Pages load nothing from the internet and are not cached by the browser.
+- Decrypted returns exist only in the running program's memory.
+
+## Tests
+
+`tests/test_app.py` drives the app in-process: access rules, a worked return checked against
+hand-computed figures, refused entries, add/remove, delete, and a check that no client text is
+readable in the file on disk. A browser walk-through (Chromium via Playwright) was run by hand on
+2026-12-09; it is not part of the automated suite.

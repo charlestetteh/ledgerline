@@ -1,0 +1,267 @@
+"""The local web app, driven through its ASGI interface (no network, no browser)."""
+import asyncio
+import json
+import re
+
+import pytest
+
+pytest.importorskip("starlette")
+pytest.importorskip("jinja2")
+
+from ledgerline.app.server import COOKIE, create_app  # noqa: E402
+
+PASSPHRASE = "a long test passphrase"
+
+
+class Client:
+    """Just enough of an HTTP client to call an ASGI app in-process."""
+
+    def __init__(self, app, host="127.0.0.1:8765"):
+        self.app, self.host, self.cookie, self.token = app, host, None, ""
+
+    def request(self, method, path, body=None, token=True, cookie=True):
+        headers = [(b"host", self.host.encode())]
+        if cookie and self.cookie:
+            headers.append((b"cookie", f"{COOKIE}={self.cookie}".encode()))
+        if token and self.token:
+            headers.append((b"x-ledgerline-token", self.token.encode()))
+        payload = json.dumps(body).encode() if body is not None else b""
+        if body is not None:
+            headers.append((b"content-type", b"application/json"))
+        scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method,
+                 "scheme": "http", "path": path, "raw_path": path.encode(), "query_string": b"", "root_path": "",
+                 "headers": headers, "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 8765)}
+        out = {"status": None, "headers": {}, "body": b""}
+
+        async def receive():
+            return {"type": "http.request", "body": payload, "more_body": False}
+
+        async def send(message):
+            if message["type"] == "http.response.start":
+                out["status"] = message["status"]
+                for k, v in message["headers"]:
+                    out["headers"].setdefault(k.decode().lower(), v.decode())
+            elif message["type"] == "http.response.body":
+                out["body"] += message.get("body", b"")
+
+        asyncio.run(self.app(scope, receive, send))
+        out["text"] = out["body"].decode("utf-8", "replace")
+        if out["headers"].get("content-type", "").startswith("application/json"):
+            out["json"] = json.loads(out["text"])
+        return out
+
+    def get(self, path, **kw):
+        return self.request("GET", path, **kw)
+
+    def post(self, path, body=None, **kw):
+        return self.request("POST", path, body if body is not None else {}, **kw)
+
+    def unlock(self, passphrase=PASSPHRASE, confirm=None):
+        r = self.post("/api/unlock", {"passphrase": passphrase, "confirm": confirm or passphrase})
+        if r["json"]["ok"]:
+            self.cookie = r["headers"]["set-cookie"].split(";")[0].split("=", 1)[1]
+            self.token = self.app.state.ledgerline.token
+        return r
+
+
+@pytest.fixture
+def client(tmp_path):
+    return Client(create_app(tmp_path / "clients.vault", scrypt_n=2 ** 10))
+
+
+def new_return(client):
+    return client.post("/api/returns")["json"]["id"]
+
+
+def put(client, rid, path, value, **kw):
+    return client.post(f"/api/r/{rid}/set", {"path": path, "value": value, **kw})["json"]
+
+
+def simple_return(client):
+    rid = new_return(client)
+    for path, value in [
+        ("/maritalStatus", "single"), ("/filingStatus", "single"),
+        ("/filers/#primary/firstName", "Testa"), ("/filers/#primary/lastName", "Sample"),
+        ("/filers/#primary/tin", "400-01-1234"), ("/filers/#primary/dateOfBirth", "1985-05-05"),
+        ("/filers/#primary/isUsCitizenFullYear", True), ("/filers/#primary/canBeClaimed", False),
+        ("/filers/#primary/isBlind", False), ("/filers/#primary/isDisabled", False),
+        ("/filers/#primary/isStudent", False),
+        ("/address", {"streetAddress": "100 Test St", "city": "Pickerington", "stateOrProvence": "OH",
+                      "postalCode": "43147"}),
+    ]:
+        assert put(client, rid, path, value)["ok"], path
+    assert client.post(f"/api/r/{rid}/add", {"collection": "/formW2s"})["json"]["ok"]
+    graph = client.app.state.ledgerline.open_returns[rid][1]
+    w2 = graph._values["/formW2s"].ids[0]
+    for key, value in [("filer", "primary"), ("employerName", "Acme Test Co"), ("ein", "31-1234567"),
+                       ("writableWages", "52,000"), ("writableFederalWithholding", "5200"),
+                       ("writableOasdiWages", "52000"), ("writableOasdiWithholding", "3224"),
+                       ("writableMedicareWages", "52000"), ("writableMedicareWithholding", "754")]:
+        assert put(client, rid, f"/formW2s/#{w2}/{key}", value)["ok"], key
+    return rid
+
+
+# ---------------------------------------------------------------- access
+
+def test_everything_is_closed_until_unlocked(client):
+    assert client.get("/")["status"] == 303 and client.get("/")["headers"]["location"] == "/unlock"
+    assert client.post("/api/returns")["status"] == 401
+    assert client.get("/unlock")["status"] == 200
+    assert "Create the client file" in client.get("/unlock")["text"]
+
+
+def test_creating_the_vault_checks_the_passphrase(client):
+    assert client.unlock("short", "short")["json"]["ok"] is False
+    assert "match" in client.unlock(PASSPHRASE, PASSPHRASE + "x")["json"]["error"]
+    assert client.unlock()["json"]["ok"] is True
+    assert client.get("/")["status"] == 200
+
+
+def test_wrong_passphrase_and_relock(client, monkeypatch):
+    monkeypatch.setattr("ledgerline.app.server.time.sleep", lambda s: None)
+    client.unlock()
+    rid = new_return(client)
+    assert client.post("/api/lock")["json"]["ok"]
+    assert client.get(f"/r/{rid}")["status"] == 303
+    assert client.unlock("the wrong passphrase")["json"] == {"ok": False, "error": "Wrong passphrase."}
+    old_cookie = client.cookie
+    assert client.unlock()["json"]["ok"]
+    assert client.cookie != old_cookie            # a new session every time
+    assert client.get(f"/r/{rid}/taxpayers")["status"] == 200
+
+
+def test_changes_need_the_token_and_the_cookie(client):
+    client.unlock()
+    assert client.post("/api/returns", token=False)["status"] == 403
+    assert client.post("/api/returns", cookie=False)["status"] == 401
+
+
+def test_other_host_names_are_refused(client):
+    client.unlock()
+    client.host = "evil.example:8765"
+    assert client.get("/")["status"] == 403
+    assert client.get("/static/app.js")["status"] == 403
+
+
+def test_idle_sessions_lock(client, monkeypatch):
+    client.unlock()
+    state = client.app.state.ledgerline
+    state.last_seen -= 16 * 60
+    assert client.get("/")["status"] == 303
+    assert state.vault is None and state.open_returns == {}
+
+
+def test_pages_carry_no_cache_and_content_policy(client):
+    client.unlock()
+    h = client.get("/")["headers"]
+    assert h["cache-control"] == "no-store"
+    assert "default-src 'self'" in h["content-security-policy"]
+
+
+# ---------------------------------------------------------------- returns
+
+def test_every_screen_renders_for_a_blank_return(client):
+    from ledgerline.app import screens
+    client.unlock()
+    rid = new_return(client)
+    for section in [s.key for s in screens.SECTIONS] + ["needed"]:
+        r = client.get(f"/r/{rid}/{section}")
+        assert r["status"] == 200, section
+    assert client.get(f"/r/{rid}/nonsense")["status"] == 303
+    assert client.get("/r/not-a-return/taxpayers")["status"] == 303
+
+
+def test_a_simple_return_computes_and_survives_a_relock(client):
+    client.unlock()
+    rid = simple_return(client)
+    assert put(client, rid, "/ohioSchoolDistrictNumber", "2307")["note"].startswith("Pickerington LSD: 1%")
+    assert put(client, rid, "/ohioTaxWithheld", "1300")["ok"]
+    graph = client.app.state.ledgerline.open_returns[rid][1]
+    # The remaining questions are all yes/no or a choice; answering them finishes the return.
+    for _ in range(4):
+        page = client.get(f"/r/{rid}/needed")["text"]
+        if "Nothing is outstanding" in page:
+            break
+        for path, kind in re.findall(r'data-path="([^"]+)" data-kind="([^"]+)"', page):
+            value = False if kind == "Boolean" else "neither" if path == "/wasK12Educators" else None
+            if value is not None:
+                put(client, rid, path, value)
+    assert "Nothing is outstanding" in client.get(f"/r/{rid}/needed")["text"]
+    assert graph.result("/agi").value == 52000
+    assert graph.result("/taxableIncome").value == 35900       # 52,000 less the 16,100 standard deduction
+    assert graph.result("/totalTax").value == 4063              # tax table, $35,900 to $35,950 row
+    assert graph.result("/overpayment").value == 1137
+    assert graph.result("/ohioTotalTax").value == 987           # 332 + 2.75% of (52,000 - 2,150 - 26,050)
+    assert graph.result("/sd100Tax").value == 499               # 1% of 49,850
+
+    client.post("/api/lock")
+    client.unlock()
+    home = client.get("/")["text"]
+    assert "Sample, Testa" in home
+    page = client.get(f"/r/{rid}/w2")["text"]
+    assert 'value="52000.00"' in page and "Acme Test Co" in page
+    assert "$1,137" in page
+
+
+def test_bad_entries_are_refused_with_a_reason_and_not_stored(client):
+    client.unlock()
+    rid = new_return(client)
+    r = put(client, rid, "/filers/#primary/tin", "123")
+    assert r["ok"] is False and "9 digits" in r["error"]
+    assert put(client, rid, "/filers/#primary/isPrimaryFiler", False)["ok"] is False
+    assert put(client, rid, "/agi", "5")["ok"] is False                 # a computed figure
+    assert put(client, rid, "/maritalStatus", "complicated")["ok"] is False
+    graph = client.app.state.ledgerline.open_returns[rid][1]
+    assert "/filers/#primary/tin" not in graph._values
+
+
+def test_choice_lists_follow_the_answers(client):
+    client.unlock()
+    rid = new_return(client)
+    r = put(client, rid, "/maritalStatus", "single", enums=["/filingStatus"])
+    offered = [value for value, _ in r["options"]["/filingStatus"]]
+    assert "single" in offered and "marriedFilingJointly" not in offered
+    # Before anything is known, the screen offers every filing status instead of an empty list.
+    rid2 = new_return(client)
+    page = client.get(f"/r/{rid2}/taxpayers")["text"]
+    assert 'value="marriedFilingJointly"' in page and 'value="single"' in page
+
+
+def test_clearing_an_answer(client):
+    client.unlock()
+    rid = new_return(client)
+    put(client, rid, "/filers/#primary/firstName", "Testa")
+    assert put(client, rid, "/filers/#primary/firstName", None)["ok"]
+    graph = client.app.state.ledgerline.open_returns[rid][1]
+    assert "/filers/#primary/firstName" not in graph._values
+
+
+def test_items_can_be_added_and_removed_but_not_filers(client):
+    client.unlock()
+    rid = new_return(client)
+    assert client.post(f"/api/r/{rid}/add", {"collection": "/filers"})["json"]["ok"] is False
+    assert client.post(f"/api/r/{rid}/add", {"collection": "/formW2s"})["json"]["ok"]
+    graph = client.app.state.ledgerline.open_returns[rid][1]
+    w2 = graph._values["/formW2s"].ids[0]
+    put(client, rid, f"/formW2s/#{w2}/employerName", "Acme Test Co")
+    assert client.post(f"/api/r/{rid}/remove", {"collection": "/formW2s", "id": w2})["json"]["ok"]
+    assert list(graph._values["/formW2s"].ids) == []
+    assert not any(k.startswith(f"/formW2s/#{w2}/") for k in graph._values)
+
+
+def test_deleting_a_return(client):
+    client.unlock()
+    rid = new_return(client)
+    assert client.post(f"/api/r/{rid}/delete")["json"]["ok"]
+    assert client.get(f"/r/{rid}")["status"] == 303
+    assert "No returns yet" in client.get("/")["text"]
+
+
+def test_nothing_readable_is_written_to_disk(client, tmp_path):
+    client.unlock()
+    simple_return(client)
+    client.post("/api/lock")
+    for f in tmp_path.rglob("*"):
+        if f.is_file():
+            data = f.read_bytes()
+            assert b"Sample" not in data and b"400011234" not in data and b"Acme" not in data, f

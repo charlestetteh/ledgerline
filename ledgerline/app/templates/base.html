@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ledgerline-token" content="{{ token }}">
+<title>{% block title %}Ledgerline{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/">Ledgerline</a>
+  <span class="year">Tax year {{ year }}</span>
+  {% block bar %}{% endblock %}
+  {% if token %}<button class="quiet" data-action="lock">Lock</button>{% endif %}
+</header>
+{% block body %}{% endblock %}
+<script src="/static/app.js"></script>
+</body>
+</html>

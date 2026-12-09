@@ -142,6 +142,8 @@ def check(graph: Graph, path: str, value: Any) -> None:
         raise EntryError("a PIN cannot be all zeros")
     if kind in ("Enum", "MultiEnum"):
         options = enum_options(graph, path)
+        if options is None:
+            options = declared_options(graph.dictionary, path)
         chosen = [value] if kind == "Enum" else list(value)
         if options is not None and any(c not in options for c in chosen):
             raise EntryError("is not one of the choices")
@@ -169,6 +171,25 @@ def enum_options(graph: Graph, path: str) -> list[str] | None:
     except Exception:
         return None
     return list(r.value) if getattr(r, "has_value", False) else None
+
+
+def declared_options(dictionary: FactDictionary, path: str) -> list[str] | None:
+    """Every choice an Enum fact could ever offer, whatever the answers so far. Used when the
+    choices on offer depend on answers not yet given, so a preparer is never left with an empty list."""
+    fact = definition(dictionary, path)
+    options_path = fact.writable.get("optionsPath") or ""
+    if options_path.startswith("../"):
+        options_path = abstract(path).rsplit("/", 1)[0] + "/" + options_path[3:]
+    source = dictionary.facts.get(options_path)
+    if source is None or source.derived is None or source.derived.tag != "EnumOptions":
+        return None
+    out = []
+    for opt in source.derived:
+        literal = opt if opt.tag == "String" else (opt.find("Value")[0] if opt.find("Value") is not None else None)
+        if literal is None or literal.tag != "String":
+            return None
+        out.append((literal.text or "").strip())
+    return out
 
 
 def enter(graph: Graph, path: str, raw: Any) -> Any:

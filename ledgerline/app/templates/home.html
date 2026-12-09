@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="narrow wide">
+  <div class="row">
+    <h1>Returns</h1>
+    <button data-action="new-return">New return</button>
+  </div>
+  {% if returns %}
+  <table class="list">
+    <thead><tr><th>Client</th><th>Year</th><th>Last changed</th></tr></thead>
+    <tbody>
+    {% for r in returns %}
+      <tr><td><a href="/r/{{ r.id }}">{{ r.label }}</a></td><td>{{ r.year }}</td><td>{{ r.updated }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No returns yet.</p>
+  {% endif %}
+</main>
+{% endblock %}

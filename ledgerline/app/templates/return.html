@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ label }} - Ledgerline{% endblock %}
+{% block bar %}<span class="client" id="client-label">{{ label }}</span>{% endblock %}
+
+{% macro control(f) %}
+<div class="field{% if f.needed %} needed{% endif %}" data-path="{{ f.path }}" data-kind="{{ f.kind }}">
+  <label class="name" {% if f.hint %}title="{{ f.hint }}"{% endif %}>{{ f.label }}{% if f.needed %} <span class="tag">needed</span>{% endif %}</label>
+  <div class="input">
+  {% if f.kind == 'Boolean' %}
+    <label class="choice"><input type="radio" name="{{ f.path }}" value="true" {% if f.value is sameas true %}checked{% endif %}> Yes</label>
+    <label class="choice"><input type="radio" name="{{ f.path }}" value="false" {% if f.value is sameas false %}checked{% endif %}> No</label>
+    <button type="button" class="quiet clear" data-action="clear" title="Remove this answer">Clear</button>
+  {% elif f.kind in ('Enum', 'CollectionItem') %}
+    <select>
+      <option value=""></option>
+      {% for value, text in f.options %}<option value="{{ value }}" {% if value == f.value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      {% if f.value and f.value not in f.options | map(attribute=0) | list %}<option value="{{ f.value }}" selected>{{ f.value | humanize }}</option>{% endif %}
+    </select>
+  {% elif f.kind == 'MultiEnum' %}
+    {% for value, text in f.options %}<label class="choice"><input type="checkbox" value="{{ value }}" {% if f.value and value in f.value %}checked{% endif %}> {{ text }}</label>{% endfor %}
+  {% elif f.kind == 'Address' %}
+    {% set v = f.value or {} %}
+    <span class="group" data-group="Address">
+      <input data-key="streetAddress" placeholder="Street" value="{{ v.streetAddress or '' }}">
+      <input data-key="city" placeholder="City" value="{{ v.city or '' }}">
+      <input data-key="stateOrProvence" placeholder="State" size="3" maxlength="2" value="{{ v.stateOrProvence or '' }}">
+      <input data-key="postalCode" placeholder="ZIP" size="10" value="{{ v.postalCode or '' }}">
+    </span>
+  {% elif f.kind == 'BankAccount' %}
+    {% set v = f.value or {} %}
+    <span class="group" data-group="BankAccount">
+      <select data-key="accountType"><option value=""></option>
+        <option {% if v.accountType == 'Checking' %}selected{% endif %}>Checking</option>
+        <option {% if v.accountType == 'Savings' %}selected{% endif %}>Savings</option></select>
+      <input data-key="routingNumber" placeholder="Routing number" inputmode="numeric" value="{{ v.routingNumber or '' }}">
+      <input data-key="accountNumber" placeholder="Account number" value="{{ v.accountNumber or '' }}">
+    </span>
+  {% elif f.kind == 'Day' %}
+    <input type="date" value="{{ f.value or '' }}">
+  {% elif f.kind == 'Dollar' %}
+    <input class="money" inputmode="decimal" value="{{ f.value or '' }}" placeholder="0.00">
+  {% else %}
+    <input value="{{ f.value if f.value is not none else '' }}"
+      {% if f.kind == 'TIN' %}placeholder="000-00-0000"{% elif f.kind == 'EIN' %}placeholder="00-0000000"{% elif f.kind == 'PhoneNumber' %}placeholder="614-555-0100"{% endif %}>
+  {% endif %}
+  </div>
+  <p class="error" role="alert"></p>
+</div>
+{% endmacro %}
+
+{% block body %}
+<div class="workspace" data-rid="{{ rid }}">
+  <nav class="sections">
+    <a href="/r/{{ rid }}/needed" class="{{ 'on' if current == 'needed' }}">Questions still needed</a>
+    {% for s in sections %}<a href="/r/{{ rid }}/{{ s.key }}" class="{{ 'on' if current == s.key }}">{{ s.title }}</a>{% endfor %}
+    <button class="quiet danger" data-action="delete-return">Delete this return</button>
+  </nav>
+
+  <main>
+  {% if needed_fields is not none %}
+    <h1>Questions still needed</h1>
+    {% if needed_fields %}
+    <p class="muted">These answers stand between this return and its figures. The list shortens as you answer;
+       reload to see what remains.</p>
+    {% for f in needed_fields %}{{ control(f) }}{% endfor %}
+    <p><a class="button" href="/r/{{ rid }}/needed">Show what is still needed</a></p>
+    {% else %}
+    <p>Nothing is outstanding. Every figure in the results could be computed.</p>
+    {% endif %}
+  {% else %}
+    <h1>{{ section.title }}</h1>
+    {% if section.note %}<p class="note">{{ section.note }}</p>{% endif %}
+    {% for f in view.top %}{{ control(f) }}{% endfor %}
+    <p class="note" id="field-note" hidden></p>
+    {% for g in view.groups %}
+      <section class="items">
+        <div class="row"><h2>{{ g.spec.label }}{{ '' if g.spec.fixed else 's' }}</h2>
+          {% if not g.spec.fixed %}<button data-action="add-item" data-collection="{{ g.spec.collection }}">Add {{ g.spec.label | sentence }}</button>{% endif %}</div>
+        {% if not g.members %}<p class="muted">None entered.</p>{% endif %}
+        {% for item in g.members %}
+        <fieldset class="item">
+          <legend>{{ item.title }}</legend>
+          {% for f in item.first %}{{ control(f) }}{% endfor %}
+          {% if item.more %}
+          <details><summary>More entries ({{ item.more | length }})</summary>
+            {% for f in item.more %}{{ control(f) }}{% endfor %}
+          </details>
+          {% endif %}
+          {% if not g.spec.fixed %}<button class="quiet danger" data-action="remove-item" data-collection="{{ g.spec.collection }}" data-id="{{ item.id }}">Remove</button>{% endif %}
+        </fieldset>
+        {% endfor %}
+      </section>
+    {% endfor %}
+    {% if view.more %}
+    <details class="more"><summary>More entries in this area ({{ view.more | length }})</summary>
+      {% for f in view.more %}{{ control(f) }}{% endfor %}
+    </details>
+    {% endif %}
+  {% endif %}
+  </main>
+
+  <aside id="summary">{% include "summary.html" %}</aside>
+</div>
+{% endblock %}

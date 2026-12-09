@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="narrow">
+  {% if exists %}
+  <h1>Unlock client file</h1>
+  <p class="muted">{{ path }}</p>
+  {% else %}
+  <h1>Create the client file</h1>
+  <p>Client returns are kept in one encrypted file at <code>{{ path }}</code>. Choose a passphrase of at least
+     {{ min_length }} characters. It cannot be recovered if it is lost, so write it down and keep it away from
+     this computer.</p>
+  {% endif %}
+  <form id="unlock" data-new="{{ 'no' if exists else 'yes' }}">
+    <label>Passphrase <input type="password" name="passphrase" autocomplete="off" autofocus required></label>
+    {% if not exists %}<label>Passphrase again <input type="password" name="confirm" autocomplete="off" required></label>{% endif %}
+    <p class="error" id="unlock-error" role="alert"></p>
+    <button type="submit">{{ 'Unlock' if exists else 'Create and unlock' }}</button>
+  </form>
+</main>
+{% endblock %}

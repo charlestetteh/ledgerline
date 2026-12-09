@@ -289,3 +289,24 @@ def test_explain_shows_where_a_figure_comes_from(client):
     assert "What it was worked out from" in page["text"] and "5,200" in page["text"]
     assert client.get(f"/r/{rid}/explain", query="fact=/noSuchFact")["status"] == 303
 
+
+def test_spouse_block_appears_only_when_it_applies(client):
+    client.unlock()
+    rid = new_return(client)
+    assert "/filers/#spouse/firstName" not in client.get(f"/r/{rid}/taxpayers")["text"]
+    put(client, rid, "/maritalStatus", "married")
+    page = client.get(f"/r/{rid}/taxpayers")["text"]
+    assert "/filers/#spouse/firstName" in page
+    put(client, rid, "/filers/#spouse/firstName", "Pat")
+    put(client, rid, "/maritalStatus", "single")              # entries are never hidden once made
+    assert "/filers/#spouse/firstName" in client.get(f"/r/{rid}/taxpayers")["text"]
+
+
+def test_fields_carry_plain_labels(client):
+    client.unlock()
+    rid = new_return(client)
+    client.post(f"/api/r/{rid}/add", {"collection": "/formW2s"})
+    page = client.get(f"/r/{rid}/w2")["text"]
+    for label in ("Wages (box 1)", "Federal income tax withheld (box 2)", "Employer identification number (box b)"):
+        assert label in page
+    assert "SSN or ITIN" in client.get(f"/r/{rid}/taxpayers")["text"]

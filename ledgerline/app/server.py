@@ -154,9 +154,10 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         return f
 
     def field_label(path: str, fact) -> str:
-        key = path.rsplit("/", 1)[-1]
-        if key in screens.LABELS:
-            return screens.LABELS[key]
+        abstract = entry.abstract(path)
+        for key in (abstract, "/".join(abstract.split("/")[3:]) if abstract.count("/") > 2 else "", path.rsplit("/", 1)[-1]):
+            if key and key in screens.LABELS:
+                return screens.LABELS[key]
         return re.sub(r"^\(?writable\)?\s+", "", fact.name or "", flags=re.I) or humanize(path)
 
     def choices(graph: Graph, path: str) -> list[tuple[str, str]]:
@@ -213,6 +214,10 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         for spec in section.items:
             members = graph._values.get(spec.collection)
             ids = list(members.ids) if isinstance(members, Coll) else []
+            if spec.collection == "/filers" and graph._values.get("/maritalStatus") not in screens.SPOUSE_STATUSES \
+                    and not any(k.startswith(f"/filers/#{SECONDARY}/") and not k.endswith("/isPrimaryFiler")
+                                for k in graph._values):
+                ids = [i for i in ids if i != SECONDARY]
             prefix = spec.collection + "/*/"
             rest = [p[len(prefix):] for p, fact in st.dictionary.facts.items()
                     if p.startswith(prefix) and fact.writable is not None and p[len(prefix):] not in spec.first

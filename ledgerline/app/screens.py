@@ -29,7 +29,7 @@ SECTIONS = (
                          first=("firstName", "writableMiddleInitial", "lastName", "tin", "dateOfBirth", "occupation",
                                 "isUsCitizenFullYear", "canBeClaimed", "isBlind", "isDisabled", "isStudent")),),
             modules=("filers", "filingStatus"),
-            note="The second filer is the spouse. Leave it blank for an unmarried filer."),
+            note="Choose a marital status of married or widowed to enter a spouse."),
     Section("dependents", "Dependents",
             items=(Items("/familyAndHousehold", "Person", title=("firstName", "lastName"),
                          first=("firstName", "lastName", "tin", "dateOfBirth", "relationshipCategory",
@@ -145,9 +145,83 @@ PROBLEMS = (("/selfEmploymentOutOfScope", "Self-employment facts are outside wha
             ("/educationCreditProblem", "An education credit was entered but a test for it fails."))
 
 
-# Plainer names for a few entries whose dictionary name is terse.
-LABELS = {"tin": "SSN or ITIN", "writableTin": "SSN or ITIN", "ein": "Employer identification number (EIN)",
-          "filer": "Whose is this"}
+# Plainer names where the dictionary's own name is missing or terse. Looked up by the fact's full
+# path first ("/formW2s/*/filer"), then by its last part ("tin").
+LABELS = {
+    "tin": "SSN or ITIN", "writableTin": "SSN or ITIN", "ein": "Employer identification number (EIN)",
+    "filer": "Whose is this", "payer": "Payer's name", "payer/tin": "Payer's TIN", "has1099": "A Form 1099 was received",
+    "writableMiddleInitial": "Middle initial",
+    "/filers/*/isUsCitizenFullYear": "U.S. citizen all year", "/filers/*/canBeClaimed": "Can be claimed as a dependent by someone else",
+    "/filers/*/isBlind": "Blind", "/filers/*/isDisabled": "Disabled", "/filers/*/isStudent": "Full-time student",
+    "/primaryFilerSsnEmploymentValidity": "Primary filer's Social Security card: valid for work?",
+    "/secondaryFilerSsnEmploymentValidity": "Spouse's Social Security card: valid for work?",
+    "/familyAndHousehold/*/relationshipCategory": "Relationship group",
+    "/familyAndHousehold/*/childRelationship": "Relationship (children and their descendants)",
+    "/familyAndHousehold/*/residencyDuration": "How long they lived with the taxpayer",
+    "/familyAndHousehold/*/tpClaims": "The taxpayer claims this person",
+    "/formW2s/*/filer": "Employee", "/formW2s/*/ein": "Employer identification number (box b)",
+    "/formW2s/*/employerName": "Employer's name (box c)", "/formW2s/*/writableWages": "Wages (box 1)",
+    "/formW2s/*/writableFederalWithholding": "Federal income tax withheld (box 2)",
+    "/formW2s/*/writableOasdiWages": "Social Security wages (box 3)",
+    "/formW2s/*/writableOasdiWithholding": "Social Security tax withheld (box 4)",
+    "/formW2s/*/writableMedicareWages": "Medicare wages (box 5)",
+    "/formW2s/*/writableMedicareWithholding": "Medicare tax withheld (box 6)",
+    "/formW2s/*/writableOasdiTips": "Social Security tips (box 7)",
+    "/formW2s/*/writableDependentCareBenefits": "Dependent care benefits (box 10)",
+    "/formW2s/*/retirementPlan": "Retirement plan (box 13)", "/formW2s/*/statutoryEmployee": "Statutory employee (box 13)",
+    "/formW2s/*/thirdPartySickPay": "Third-party sick pay (box 13)",
+    "/formW2s/*/writableStateWages": "State wages (box 16)", "/formW2s/*/writableStateWithholding": "State income tax (box 17)",
+    "/formW2s/*/writableLocalWithholding": "Local income tax (box 19)", "/formW2s/*/writableLocality": "Locality name (box 20)",
+    "/interestReports/*/filer": "Whose interest this is", "/interestReports/*/writable1099Amount": "Interest income (1099-INT box 1)",
+    "/interestReports/*/no1099Amount": "Taxable interest with no Form 1099",
+    "/interestReports/*/writableInterestOnGovernmentBonds": "Interest on U.S. savings bonds and Treasury obligations (box 3)",
+    "/interestReports/*/writableTaxExemptInterest": "Tax-exempt interest (box 8)",
+    "/interestReports/*/writableTaxWithheld": "Federal income tax withheld (box 4)",
+    "/form1099Rs/*/filer": "Recipient", "/form1099Rs/*/payer": "Payer's name", "/form1099Rs/*/payer/tin": "Payer's TIN",
+    "/form1099Rs/*/writableGrossDistribution": "Gross distribution (box 1)",
+    "/form1099Rs/*/writableTaxableAmount": "Taxable amount (box 2a)",
+    "/form1099Rs/*/writableTaxableAmountNotDetermined": "Taxable amount not determined (box 2b)",
+    "/form1099Rs/*/writableTotalDistribution": "Total distribution (box 2b)",
+    "/form1099Rs/*/writableDistributionCode": "Distribution code (box 7)",
+    "/form1099Rs/*/iraSepSimple": "IRA/SEP/SIMPLE (box 7)",
+    "/form1099Rs/*/writableFederalWithholding": "Federal income tax withheld (box 4)",
+    "/form1099Rs/*/writableStateTaxWithheld": "State tax withheld (box 14)",
+    "/socialSecurityReports/*/filer": "Whose benefits these are",
+    "/socialSecurityReports/*/ssaNetBenefits": "SSA-1099 net benefits (box 5)",
+    "/socialSecurityReports/*/rrbNetBenefits": "RRB-1099 net benefits (box 5)",
+    "/socialSecurityReports/*/writableSsaFederalTaxWithheld": "SSA-1099 federal tax withheld (box 6)",
+    "/socialSecurityReports/*/writableRrbFederalTaxWithheld": "RRB-1099 federal tax withheld (box 10)",
+    "/form1099Gs/*/filer": "Recipient", "/form1099Gs/*/amount": "Unemployment compensation (box 1)",
+    "/form1099Gs/*/repaid": "Amount repaid in the same year",
+    "/form1099Gs/*/writableFederalTaxWithheld": "Federal income tax withheld (box 4)",
+    "/form1099Miscs/*/filer": "Recipient", "/form1099Miscs/*/writableOtherIncome": "Other income (box 3)",
+    "/form1099Miscs/*/writableFederalWithholding": "Federal income tax withheld (box 4)",
+    "/primaryFilerQualifiedTipsWritable": "Primary filer: qualified tips",
+    "/secondaryFilerQualifiedTipsWritable": "Spouse: qualified tips",
+    "/primaryFilerQualifiedOvertimeWritable": "Primary filer: qualified overtime (the premium part only)",
+    "/secondaryFilerQualifiedOvertimeWritable": "Spouse: qualified overtime (the premium part only)",
+    "/hadStudentLoanInterestPayments": "Paid student loan interest", "/studentLoansQualify": "The loans qualify",
+    "/studentLoanInterestAmount": "Student loan interest paid", "/wasK12Educators": "K-12 educator on the return",
+    "/primaryEducatorExpensesWritable": "Primary filer: educator expenses",
+    "/secondaryEducatorExpensesWritable": "Spouse: educator expenses",
+    "/paidEstimatedTaxesOrFromLastYear": "Made estimated payments or applied last year's refund",
+    "/estimatedTaxPaymentWritable": "Estimated tax payments and amount applied from last year",
+    "/hsaDistributions/*/filer": "Account holder", "/hsaDistributions/*/writableTrusteeName": "Trustee's name",
+    "/hsaDistributions/*/writableGrossDistribution": "Gross distribution (1099-SA box 1)",
+    "/hsaDistributions/*/hsaDistributionCode": "Distribution code (1099-SA box 3)",
+    "/hsaDistributions/*/writableQualifiedMedExpenses": "Amount used for qualified medical expenses",
+    "/cdccCareProviders/*/writableIsOrganization": "The provider is an organization",
+    "/cdccCareProviders/*/writableOrganizationName": "Organization's name",
+    "/cdccCareProviders/*/writableAmountPaidForCare": "Amount paid to this provider",
+    "/1095As/*/policyNumber": "Marketplace policy number (box 2)", "/1095As/*/marketplaceState": "Marketplace state",
+    "/1095As/*/writablePtcAnnualPremium": "Annual enrollment premiums (line 33A)",
+    "/1095As/*/writableSlcspAnnualPremium": "Annual second lowest cost silver plan premium (line 33B)",
+    "/1095As/*/writableAptcAnnualAmount": "Annual advance payment of the credit (line 33C)",
+    "/refundViaAch": "Refund by direct deposit", "/payViaAch": "Pay the balance by direct debit",
+    "/bankAccount": "Bank account", "/achPaymentDate": "Direct debit date",
+}
+# The spouse block is shown only when one of these marital statuses is chosen or spouse entries exist.
+SPOUSE_STATUSES = ("married", "widowed")
 
 
 def hidden(key: str) -> bool:
@@ -155,4 +229,9 @@ def hidden(key: str) -> bool:
     k = key.rsplit("/", 1)[-1]
     return (k.startswith(("imported", "isImported", "hasSeen", "flow", "offered", "BOX14_")) or k.endswith("IsDone")
             or "FeatureFlag" in k or k.isupper() or k in ("todayOverride", "aboutYouDataWasSaved", "isResubmitting",
-                                                           "directFileLanguagePreference", "lastYearAgiFromOLA"))
+                                                           "directFileLanguagePreference", "lastYearAgiFromOLA", "has1095AInIRDAS",
+                                                           "showMFJDChoiceBDynamic", "incomeSourcesSupported",
+                                                           "hasSome1099rFormsBeforeSectionEnabled", "hasCompleted1099RSection",
+                                                           "hasCompletedApfSection", "wantsCustomLanguage",
+                                                           "languagePreference", "wantsCommsFormat", "commsFormat",
+                                                           "MFSSpouseFilingReturn", "partYearYonkersResident"))

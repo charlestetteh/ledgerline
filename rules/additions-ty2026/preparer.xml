@@ -1,0 +1,662 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<!-- Paid preparer data: the preparer block of Form 1040, Form 8879 (e-file signature
+     authorization, Rev. 12-2026) and Form 8867 (due diligence checklist, Rev. 11-2026).
+     Not part of Direct File; written for Ledgerline.
+     These rules hold the answers and say whether each form is required and filled in. They do
+     not judge the answers: Form 8867 is the preparer's own certification under IRC 6695(g),
+     and a "no" is recorded, never corrected.
+     Form 8867 question numbers follow the November 2026 revision. -->
+<FactDictionaryModule>
+  <Facts>
+
+    <Fact path="/paidPreparerName">
+      <Name>Preparer's name</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/paidPreparerPtin">
+      <Name>Preparer tax identification number</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>P[0-9]{8}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/paidPreparerIsSelfEmployed">
+      <Name>Preparer is self-employed</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/paidPreparerFirmName">
+      <Name>Firm's name</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/paidPreparerFirmEin">
+      <Name>Firm's EIN (blank for a sole proprietor without one)</Name>
+      <Writable>
+        <EIN />
+      </Writable>
+    </Fact>
+
+    <Fact path="/paidPreparerFirmAddress">
+      <Name>Firm's address</Name>
+      <Writable>
+        <Address />
+      </Writable>
+    </Fact>
+
+    <Fact path="/paidPreparerPhone">
+      <Name>Firm's phone number</Name>
+      <Writable>
+        <PhoneNumber />
+      </Writable>
+    </Fact>
+
+    <Fact path="/eroEfin">
+      <Name>Electronic filing identification number</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>[0-9]{6}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/eroPin">
+      <Name>ERO's five-digit self-selected PIN</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>(?!00000)[0-9]{5}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/paidPreparerBlockComplete">
+      <Name>The paid preparer block can be printed</Name>
+      <Derived>
+        <All>
+          <IsComplete>
+            <Dependency path="/paidPreparerName" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/paidPreparerPtin" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/paidPreparerFirmName" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/paidPreparerFirmAddress" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/paidPreparerPhone" />
+          </IsComplete>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/pinEntryOptions">
+      <Name>Who enters the taxpayer's PIN</Name>
+      <Derived>
+        <EnumOptions>
+          <String>eroEnters</String>
+          <String>taxpayerEnters</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerPinEntry">
+      <Name>Taxpayer PIN: entered by the ERO or by the taxpayer</Name>
+      <Writable>
+        <Enum optionsPath="/pinEntryOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/primaryFilerSignaturePin">
+      <Name>Taxpayer's five-digit PIN</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>(?!00000)[0-9]{5}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/primaryFilerSigned8879On">
+      <Name>Date the taxpayer signed Form 8879</Name>
+      <Writable>
+        <Day />
+      </Writable>
+    </Fact>
+
+    <Fact path="/secondaryFilerPinEntry">
+      <Name>Spouse PIN: entered by the ERO or by the spouse</Name>
+      <Writable>
+        <Enum optionsPath="/pinEntryOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/secondaryFilerSignaturePin">
+      <Name>Spouse's five-digit PIN</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>(?!00000)[0-9]{5}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/secondaryFilerSigned8879On">
+      <Name>Date the spouse signed Form 8879</Name>
+      <Writable>
+        <Day />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8879Line1">
+      <Name>Adjusted gross income</Name>
+      <Derived>
+        <Dependency path="/agi" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8879Line2">
+      <Name>Total tax</Name>
+      <Derived>
+        <Dependency path="/totalTax" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8879Line3">
+      <Name>Federal income tax withheld</Name>
+      <Derived>
+        <Dependency path="/totalWithholding" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8879Line4">
+      <Name>Amount to be refunded</Name>
+      <Derived>
+        <Dependency path="/overpayment" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8879Line5">
+      <Name>Amount owed</Name>
+      <Derived>
+        <Dependency path="/balanceDue" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8879Complete">
+      <Name>Form 8879 is signed and ready to keep on file</Name>
+      <Description>The ERO keeps the signed form for three years; it is not sent to the IRS.</Description>
+      <Derived>
+        <All>
+          <IsComplete>
+            <Dependency path="/eroEfin" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/eroPin" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/paidPreparerFirmName" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/primaryFilerPinEntry" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/primaryFilerSignaturePin" />
+          </IsComplete>
+          <IsComplete>
+            <Dependency path="/primaryFilerSigned8879On" />
+          </IsComplete>
+          <Any>
+            <Not>
+              <Dependency path="/isFilingStatusMFJ" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/secondaryFilerPinEntry" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/secondaryFilerSignaturePin" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/secondaryFilerSigned8879On" />
+              </IsComplete>
+            </All>
+          </Any>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/dueDiligenceAnswerOptions">
+      <Name>Answers on Form 8867</Name>
+      <Derived>
+        <EnumOptions>
+          <String>yes</String>
+          <String>no</String>
+          <String>notApplicable</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8867ClaimsEic">
+      <Name>The return claims the earned income credit</Name>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Dependency path="/earnedIncomeCredit" />
+          </Left>
+          <Right>
+            <Dollar>0</Dollar>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8867ClaimsCtc">
+      <Name>The return claims the child tax credit, additional child tax credit or credit for other dependents</Name>
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left>
+              <Dependency path="/totalCtcAndOdc" />
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left>
+              <Dependency path="/additionalCtc" />
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8867ClaimsAotc">
+      <Name>The return claims the American opportunity credit</Name>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Dependency path="/americanOpportunityCreditAfterPhaseout" />
+          </Left>
+          <Right>
+            <Dollar>0</Dollar>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8867ClaimsHoh">
+      <Name>The return uses head of household status</Name>
+      <Derived>
+        <Dependency path="/isFilingStatusHOH" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8867Required">
+      <Name>Form 8867 must go with the return</Name>
+      <Derived>
+        <Any>
+          <Dependency path="/form8867ClaimsEic" />
+          <Dependency path="/form8867ClaimsCtc" />
+          <Dependency path="/form8867ClaimsAotc" />
+          <Dependency path="/form8867ClaimsHoh" />
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8867DocumentsReliedOn">
+      <Name>Line 5: documents the taxpayer provided that were relied on</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line1">
+      <Name>Form 8867 line 1: Return prepared from information the taxpayer gave or that was reasonably obtained</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line2">
+      <Name>Form 8867 line 2: Required worksheets completed for each credit claimed</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line3">
+      <Name>Form 8867 line 3: Knowledge requirement met: taxpayer interviewed, information reviewed</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line4a">
+      <Name>Form 8867 line 4a: Did any information seem incorrect, incomplete or inconsistent</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line4b">
+      <Name>Form 8867 line 4b: If so, reasonable inquiries were made</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line4c">
+      <Name>Form 8867 line 4c: If so, the inquiries were documented</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line5">
+      <Name>Form 8867 line 5: Record retention requirement met</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line6">
+      <Name>Form 8867 line 6: Taxpayer asked whether documents could be provided if audited</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line7a">
+      <Name>Form 8867 line 7a: Taxpayer asked whether a credit was disallowed or reduced in an earlier year</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line7b">
+      <Name>Form 8867 line 7b: If so, Form 8862 completed</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line8">
+      <Name>Form 8867 line 8: If self-employed, questions asked to complete Schedule C correctly</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line9a">
+      <Name>Form 8867 line 9a: Eligible for the earned income credit with the children claimed, or without one</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line9b">
+      <Name>Form 8867 line 9b: Asked whether each child lived with the taxpayer over half the year</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line9c">
+      <Name>Form 8867 line 9c: Tiebreaker rules explained</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line10a">
+      <Name>Form 8867 line 10a: Taxpayer's SSN is eligible for the child tax credit</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line10b">
+      <Name>Form 8867 line 10b: Each qualifying person is a citizen, national or resident and the taxpayer's dependent</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line11">
+      <Name>Form 8867 line 11: Residency rule for the child tax credit explained</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line12">
+      <Name>Form 8867 line 12: Rules for children of divorced or separated parents explained, including Form 8332</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line13a">
+      <Name>Form 8867 line 13a: Taxpayer's SSN is eligible for the American opportunity credit</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line13b">
+      <Name>Form 8867 line 13b: Substantiation provided, such as Form 1098-T or receipts</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line14">
+      <Name>Form 8867 line 14: Unmarried or considered unmarried, and paid over half the cost of the home for a qualifying person</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Line15">
+      <Name>Form 8867 line 15: Preparer certifies all answers are true, correct and complete</Name>
+      <Writable>
+        <Enum optionsPath="/dueDiligenceAnswerOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form8867Complete">
+      <Name>Every question that applies has an answer and line 15 is yes</Name>
+      <Derived>
+        <All>
+          <All>
+            <IsComplete>
+              <Dependency path="/form8867Line1" />
+            </IsComplete>
+            <IsComplete>
+              <Dependency path="/form8867Line2" />
+            </IsComplete>
+            <IsComplete>
+              <Dependency path="/form8867Line3" />
+            </IsComplete>
+            <IsComplete>
+              <Dependency path="/form8867Line4a" />
+            </IsComplete>
+            <Any>
+              <IsComplete>
+                <Dependency path="/form8867Line4b" />
+              </IsComplete>
+              <All>
+                <IsComplete>
+                  <Dependency path="/form8867Line4a" />
+                </IsComplete>
+                <Not>
+                  <Equal>
+                    <Left>
+                      <Dependency path="/form8867Line4a" />
+                    </Left>
+                    <Right>
+                      <Enum optionsPath="/dueDiligenceAnswerOptions">yes</Enum>
+                    </Right>
+                  </Equal>
+                </Not>
+              </All>
+            </Any>
+            <Any>
+              <IsComplete>
+                <Dependency path="/form8867Line4c" />
+              </IsComplete>
+              <All>
+                <IsComplete>
+                  <Dependency path="/form8867Line4a" />
+                </IsComplete>
+                <Not>
+                  <Equal>
+                    <Left>
+                      <Dependency path="/form8867Line4a" />
+                    </Left>
+                    <Right>
+                      <Enum optionsPath="/dueDiligenceAnswerOptions">yes</Enum>
+                    </Right>
+                  </Equal>
+                </Not>
+              </All>
+            </Any>
+            <IsComplete>
+              <Dependency path="/form8867Line5" />
+            </IsComplete>
+            <IsComplete>
+              <Dependency path="/form8867Line6" />
+            </IsComplete>
+            <IsComplete>
+              <Dependency path="/form8867Line7a" />
+            </IsComplete>
+            <Any>
+              <IsComplete>
+                <Dependency path="/form8867Line7b" />
+              </IsComplete>
+              <All>
+                <IsComplete>
+                  <Dependency path="/form8867Line7a" />
+                </IsComplete>
+                <Not>
+                  <Equal>
+                    <Left>
+                      <Dependency path="/form8867Line7a" />
+                    </Left>
+                    <Right>
+                      <Enum optionsPath="/dueDiligenceAnswerOptions">yes</Enum>
+                    </Right>
+                  </Equal>
+                </Not>
+              </All>
+            </Any>
+            <IsComplete>
+              <Dependency path="/form8867Line8" />
+            </IsComplete>
+          </All>
+          <Any>
+            <Not>
+              <Dependency path="/form8867ClaimsEic" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/form8867Line9a" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/form8867Line9b" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/form8867Line9c" />
+              </IsComplete>
+            </All>
+          </Any>
+          <Any>
+            <Not>
+              <Dependency path="/form8867ClaimsCtc" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/form8867Line10a" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/form8867Line10b" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/form8867Line11" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/form8867Line12" />
+              </IsComplete>
+            </All>
+          </Any>
+          <Any>
+            <Not>
+              <Dependency path="/form8867ClaimsAotc" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/form8867Line13a" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="/form8867Line13b" />
+              </IsComplete>
+            </All>
+          </Any>
+          <Any>
+            <Not>
+              <Dependency path="/form8867ClaimsHoh" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/form8867Line14" />
+              </IsComplete>
+            </All>
+          </Any>
+          <IsComplete>
+            <Dependency path="/form8867Line15" />
+          </IsComplete>
+          <Equal>
+            <Left>
+              <Dependency path="/form8867Line15" />
+            </Left>
+            <Right>
+              <Enum optionsPath="/dueDiligenceAnswerOptions">yes</Enum>
+            </Right>
+          </Equal>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8867Ready">
+      <Name>Form 8867 is either not needed or complete</Name>
+      <Derived>
+        <Any>
+          <Not>
+            <Dependency path="/form8867Required" />
+          </Not>
+          <Dependency path="/form8867Complete" />
+        </Any>
+      </Derived>
+    </Fact>
+
+  </Facts>
+</FactDictionaryModule>

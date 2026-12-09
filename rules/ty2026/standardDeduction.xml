@@ -312,7 +312,7 @@
           <GreaterOf>
             <Dollar>1350</Dollar>
             <Add>
-              <Dependency module="income" path="/employerIncomeSubtotal" />
+              <Dependency path="/earnedIncomeSubtotal" />
               <Dollar>450</Dollar>
             </Add>
           </GreaterOf>

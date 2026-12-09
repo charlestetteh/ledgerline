@@ -133,14 +133,89 @@ CONSTANTS = [
     ("studentLoanAdjustment", "/studentLoanPhaseOutCompleteMfj", [("195000", "205000")], "RP 4.29"),
 ]
 
-# (module, fact path, exact old text, new text, why)
-REWRITES = [
-    ("taxCalculations", "/totalDeductions",
-     '<Dependency path="/standardOrItemizedDeductions" />',
-     '<Dependency path="/standardOrItemizedDeductions" />\n'
-     '            <Dependency module="schedule1A" path="/schedule1ATotalDeductions" />',
+# (module, fact path, dependency already in the fact, dependency to add right after it, why)
+ADDED_TERMS = [
+    ("taxCalculations", "/totalDeductions", "/standardOrItemizedDeductions", "/qualifiedBusinessIncomeDeduction",
+     "Form 1040: qualified business income deduction (IRC 199A)"),
+    ("taxCalculations", "/totalDeductions", "/qualifiedBusinessIncomeDeduction", "/schedule1ATotalDeductions",
      "Schedule 1-A deductions reduce taxable income (IRC 63(b)(5)-(7), 151(d)(5)(C))"),
+    ("income", "/otherIncome", "/schedule1TotalOtherIncome", "/businessIncome",
+     "Schedule 1 line 3 flows to Form 1040 line 8 with the other additional income"),
+    ("taxCalculations", "/adjustmentsToIncomeExcludingStudentLoanInterest", "/educatorExpensesAdjustment",
+     "/deductibleSelfEmploymentTax", "Schedule 1 line 15, IRC 164(f)"),
+    ("taxCalculations", "/totalTax", "/taxLessNonRefundableCredits", "/selfEmploymentTax",
+     "Schedule 2 line 4 is added after nonrefundable credits (Form 1040 line 23)"),
 ]
+
+# (module, fact path, old dependency, new dependency, why): Direct File used wages as earned income
+# everywhere because it had no self-employment. These facts mean earned income, so they switch.
+_EARNED = "earned income includes net self-employment earnings (IRC 32(c)(2), 24(d), 21(d), 63(c)(5))"
+SWAPPED = [(m, f, "/employerIncomeSubtotal", "/earnedIncomeSubtotal", _EARNED) for m, f in [
+    ("standardDeduction", "/minimumStandardDeduction"),
+    ("eitc", "/eitcRoundedEarnedIncomeWithoutCombatPay"),
+    ("eitc", "/earnedIncomePlusPrimaryCombatPay"),
+    ("eitc", "/earnedIncomePlusSpouseCombatPay"),
+    ("eitc", "/earnedIncomePlusBothTPCombatPay"),
+    ("eitc", "/belowEitcEarnedIncomeLimit"),
+    ("income", "/earnedIncomeWithAllCombatPay"),
+]] + [(m, f, f"/{w}FilerEmployerIncomeSubtotalBase", f"/{w}FilerEarnedIncomeBase", _EARNED) for m, f, w in [
+    ("cdcc", "/maybeEligibleForCdccBase", "primary"),
+    ("cdcc", "/maybeEligibleForCdccBase", "secondary"),
+    ("income", "/cdccPrimaryEarnedIncomeWithCombatPayForCredits", "primary"),
+    ("income", "/cdccSecondaryEarnedIncomeWithCombatPayForCredits", "secondary"),
+    ("income", "/cdccEarnedIncomePrimaryFilerLine18", "primary"),
+    ("income", "/cdccEarnedIncomeSecondaryFilerPartIII", "secondary"),
+]]
+
+QBI_DEDUCTION = """<Derived>
+        <!-- Form 8995 below the threshold, with the IRC 199A(i) floor that starts in 2026: at least
+             $400 when qualified business income is $1,000 or more. Material participation is
+             assumed; /selfEmploymentOutOfScope flags a return where it is not so. -->
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Dependency module="selfEmployment" path="/qualifiedBusinessIncome" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency module="selfEmployment" path="/qualifiedBusinessIncome" />
+                </Left>
+                <Right>
+                  <Dollar>1000</Dollar>
+                </Right>
+              </GreaterThanOrEqual>
+            </When>
+            <Then>
+              <GreaterOf>
+                <Dollar>400</Dollar>
+                <Dependency module="selfEmployment" path="/qualifiedBusinessIncomeDeductionBeforeMinimum" />
+              </GreaterOf>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dependency module="selfEmployment" path="/qualifiedBusinessIncomeDeductionBeforeMinimum" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>"""
+
 
 def _steps(threshold: int, per: int) -> str:
     """Whole-dollar AGI over a threshold, counted in steps of `per`, a part step counting as one."""
@@ -230,6 +305,7 @@ CDCC_RATE_2026 = f"""<Derived>
 
 # (module, fact path, new <Derived> block, why)
 NEW_DERIVED = [
+    ("taxCalculations", "/qualifiedBusinessIncomeDeduction", QBI_DEDUCTION, "IRC 199A, Form 8995"),
     ("cdcc", "/cdccCareExpensesDecimalAmount", CDCC_RATE_2026, "IRC 21(a)(2) for 2026"),
 ]
 
@@ -269,6 +345,28 @@ def patch_constants(text: str, path: str, pairs) -> str:
     return text[:start] + body + text[end:]
 
 
+def _dependency(path: str) -> re.Pattern:
+    return re.compile(r'([ \t]*)<Dependency (?:module="\w+" )?path="%s"\s*/>' % re.escape(path))
+
+
+def add_term(text: str, path: str, anchor: str, new: str) -> str:
+    start, end = fact_span(text, path)
+    body = text[start:end]
+    found = _dependency(anchor).findall(body)
+    if len(found) != 1:
+        raise SystemExit(f"{path}: expected one use of {anchor}, found {len(found)}")
+    body = _dependency(anchor).sub(lambda m: f'{m.group(0)}\n{m.group(1)}<Dependency path="{new}" />', body)
+    return text[:start] + body + text[end:]
+
+
+def swap_dependency(text: str, path: str, old: str, new: str) -> str:
+    start, end = fact_span(text, path)
+    body, n = _dependency(old).subn(lambda m: f'{m.group(1)}<Dependency path="{new}" />', text[start:end])
+    if n == 0:
+        raise SystemExit(f"{path}: no use of {old}")
+    return text[:start] + body + text[end:]
+
+
 def patch_derived(text: str, path: str, derived: str) -> str:
     start, end = fact_span(text, path)
     body = text[start:end]
@@ -280,12 +378,10 @@ def build() -> dict[str, str]:
     texts = {f.stem: f.read_text() for f in sorted(SRC.glob("*.xml"))}
     for module, path, pairs, _source in CONSTANTS:
         texts[module] = patch_constants(texts[module], path, pairs)
-    for module, path, old, new, _why in REWRITES:
-        start, end = fact_span(texts[module], path)
-        body = texts[module][start:end]
-        if body.count(old) != 1:
-            raise SystemExit(f"{path}: expected exactly one match for rewrite")
-        texts[module] = texts[module][:start] + body.replace(old, new) + texts[module][end:]
+    for module, path, anchor, new, _why in ADDED_TERMS:
+        texts[module] = add_term(texts[module], path, anchor, new)
+    for module, path, old, new, _why in SWAPPED:
+        texts[module] = swap_dependency(texts[module], path, old, new)
     for module, path, derived, _why in NEW_DERIVED:
         texts[module] = patch_derived(texts[module], path, derived)
     for f in sorted(ADD.glob("*.xml")):
@@ -303,7 +399,7 @@ def main() -> None:
     for name, text in texts.items():
         (OUT / f"{name}.xml").write_text(text)
     changed = sum(o != n for _, _, pairs, _ in CONSTANTS for o, n in pairs)
-    print(f"wrote {OUT.relative_to(ROOT)}: {changed} constants changed, {len(REWRITES) + len(NEW_DERIVED)} rules rewritten, "
+    print(f"wrote {OUT.relative_to(ROOT)}: {changed} constants changed, {len(ADDED_TERMS) + len(SWAPPED) + len(NEW_DERIVED)} rules rewritten, "
           f"{len(list(ADD.glob('*.xml')))} modules added")
 
 

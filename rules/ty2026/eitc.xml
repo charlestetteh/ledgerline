@@ -407,7 +407,7 @@
         <Add>
           <StepwiseMultiply>
             <Multiplicand>
-              <Dependency module="income" path="/employerIncomeSubtotal" />
+              <Dependency path="/earnedIncomeSubtotal" />
             </Multiplicand>
             <Rate>
               <Rational>50/50</Rational> <!-- $50 for every whole $50 of income -->
@@ -541,7 +541,7 @@
       <Derived>
         <Add>
           <Dependency module="formW2s" path="/primaryFilerCombatPay" />
-          <Dependency module="income" path="/employerIncomeSubtotal" />
+          <Dependency path="/earnedIncomeSubtotal" />
         </Add>
       </Derived>
     </Fact>
@@ -689,7 +689,7 @@
       <Derived>
         <Add>
           <Dependency module="formW2s" path="/MFJSpouseCombatPay" />
-          <Dependency module="income" path="/employerIncomeSubtotal" />
+          <Dependency path="/earnedIncomeSubtotal" />
         </Add>
       </Derived>
     </Fact>
@@ -838,7 +838,7 @@
         <Add>
           <Dependency module="formW2s" path="/primaryFilerCombatPay" />
           <Dependency module="formW2s" path="/MFJSpouseCombatPay" />
-          <Dependency module="income" path="/employerIncomeSubtotal" />
+          <Dependency path="/earnedIncomeSubtotal" />
         </Add>
       </Derived>
     </Fact>
@@ -2243,7 +2243,7 @@
       <Derived>
         <LessThan>
           <Left>
-            <Dependency module="income" path="/employerIncomeSubtotal" />
+            <Dependency path="/earnedIncomeSubtotal" />
           </Left>
           <Right>
             <Dependency path="/eitcCompletedPhaseoutAmount" />

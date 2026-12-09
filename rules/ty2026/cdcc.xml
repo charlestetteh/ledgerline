@@ -139,7 +139,7 @@
                 <Dependency module="formW2s" path="/primaryFilerHasCombatPay" />
                 <GreaterThan>
                   <Left>
-                    <Dependency module="income" path="/primaryFilerEmployerIncomeSubtotalBase" />
+                    <Dependency path="/primaryFilerEarnedIncomeBase" />
                   </Left>
                   <Right>
                     <Dollar> 0 </Dollar>
@@ -159,7 +159,7 @@
                   <Dependency module="filers" path="/primaryFiler/isStudentOrDisabled" />
                   <GreaterThan>
                     <Left>
-                      <Dependency module="income" path="/primaryFilerEmployerIncomeSubtotalBase" />
+                      <Dependency path="/primaryFilerEarnedIncomeBase" />
                     </Left>
                     <Right>
                       <Dollar> 0 </Dollar>
@@ -171,7 +171,7 @@
                   <Dependency module="filers" path="/secondaryFiler/isStudentOrDisabled" />
                   <GreaterThan>
                     <Left>
-                      <Dependency module="income" path="/secondaryFilerEmployerIncomeSubtotalBase" />
+                      <Dependency path="/secondaryFilerEarnedIncomeBase" />
                     </Left>
                     <Right>
                       <Dollar> 0 </Dollar>

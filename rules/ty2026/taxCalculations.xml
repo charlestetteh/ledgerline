@@ -72,6 +72,7 @@
         <Add>
           <!-- Educator Expenses -->
           <Dependency module="educatorAdjustment" path="/educatorExpensesAdjustment" />
+          <Dependency path="/deductibleSelfEmploymentTax" />
           <!-- Health savings account deduction -->
           <Switch>
             <Case>
@@ -171,7 +172,52 @@
       <Name>Qualified business income deduction</Name>
       <Description>Qualified business income deductions for line 13 of Form 1040</Description>
       <Derived>
-        <Dollar>0</Dollar>
+        <!-- Form 8995 below the threshold, with the IRC 199A(i) floor that starts in 2026: at least
+             $400 when qualified business income is $1,000 or more. Material participation is
+             assumed; /selfEmploymentOutOfScope flags a return where it is not so. -->
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Dependency module="selfEmployment" path="/qualifiedBusinessIncome" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency module="selfEmployment" path="/qualifiedBusinessIncome" />
+                </Left>
+                <Right>
+                  <Dollar>1000</Dollar>
+                </Right>
+              </GreaterThanOrEqual>
+            </When>
+            <Then>
+              <GreaterOf>
+                <Dollar>400</Dollar>
+                <Dependency module="selfEmployment" path="/qualifiedBusinessIncomeDeductionBeforeMinimum" />
+              </GreaterOf>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dependency module="selfEmployment" path="/qualifiedBusinessIncomeDeductionBeforeMinimum" />
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 
@@ -184,7 +230,8 @@
         <Round>
           <Add>
             <Dependency path="/standardOrItemizedDeductions" />
-            <Dependency module="schedule1A" path="/schedule1ATotalDeductions" />
+            <Dependency path="/qualifiedBusinessIncomeDeduction" />
+            <Dependency path="/schedule1ATotalDeductions" />
           </Add>
         </Round>
       </Derived>
@@ -1405,6 +1452,7 @@
         <Round>
           <Add>
             <Dependency path="/taxLessNonRefundableCredits" />
+            <Dependency path="/selfEmploymentTax" />
           </Add>
         </Round>
       </Derived>

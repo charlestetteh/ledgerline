@@ -1,0 +1,1698 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<!-- Schedule C, Schedule SE and the qualified business income deduction (Form 8995).
+     Not part of Direct File; written for Ledgerline.
+     Law: IRC 162, 1401, 1402, 164(f), 199A; Rev. Proc. 2025-32 section 4.26; SSA 2026 wage base.
+     Narrow on purpose. In scope: a cash-basis sole proprietor who materially participates,
+     with expenses entered by Schedule C line. Out of scope, and flagged by
+     /selfEmploymentOutOfScope where the rules can see it:
+       - depreciation and section 179 (Form 4562), home office (Form 8829), inventory detail
+         (Part III; one cost-of-goods figure is accepted), pension and employee benefit plans
+       - a net loss overall (at-risk, passive and loss carryforward rules are not built)
+       - the optional methods, church employee income, farm income (Schedule F)
+       - Additional Medicare Tax (Form 8959) once wages plus net earnings pass the threshold
+       - taxable income over the section 199A threshold (Form 8995-A)
+       - self-employed health insurance and retirement plan deductions
+     Schedule SE lines are rounded to whole dollars, line by line. -->
+<FactDictionaryModule>
+  <Facts>
+
+    <Fact path="/businesses">
+      <Name>Sole proprietorships (one Schedule C each)</Name>
+      <Writable>
+        <Collection />
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/filer">
+      <Name>Whose business this is</Name>
+      <Writable>
+        <CollectionItem collection="/filers" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/name">
+      <Name>Business name or description of the activity</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/principalBusinessCode">
+      <Name>Six-digit principal business code</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>[0-9]{6}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/materiallyParticipated">
+      <Name>Did the owner materially participate (line G)</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/notMateriallyParticipating">
+      <Name>The owner did not materially participate</Name>
+      <Derived>
+        <Not>
+          <Dependency path="../materiallyParticipated" />
+        </Not>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/belongsToPrimaryFiler">
+      <Name>Belongs to the primary filer</Name>
+      <Derived>
+        <Equal>
+          <Left>
+            <Dependency path="../filer" />
+          </Left>
+          <Right>
+            <Dependency path="/primaryFiler" />
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/belongsToSecondaryFiler">
+      <Name>Belongs to the secondary filer</Name>
+      <Derived>
+        <Equal>
+          <Left>
+            <Dependency path="../filer" />
+          </Left>
+          <Right>
+            <Dependency path="/secondaryFiler" />
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerBusinesses">
+      <Name>Businesses of the primary filer</Name>
+      <Derived>
+        <Filter path="/businesses">
+          <Dependency path="belongsToPrimaryFiler" />
+        </Filter>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerBusinesses">
+      <Name>Businesses of the secondary filer</Name>
+      <Derived>
+        <Filter path="/businesses">
+          <Dependency path="belongsToSecondaryFiler" />
+        </Filter>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/receipts1099Nec">
+      <Name>Nonemployee compensation reported on Forms 1099-NEC</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/receipts1099K">
+      <Name>Payments reported on Forms 1099-K</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/otherReceipts">
+      <Name>Gross receipts not reported on a 1099</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/returnsAndAllowances">
+      <Name>Returns and allowances (line 2)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/costOfGoodsSold">
+      <Name>Cost of goods sold (line 4)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/otherBusinessIncome">
+      <Name>Other business income (line 6)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/advertising">
+      <Name>Advertising (line 8)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/carAndTruckExpenses">
+      <Name>Car and truck expenses (line 9)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/commissionsAndFees">
+      <Name>Commissions and fees (line 10)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/contractLabor">
+      <Name>Contract labor (line 11)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/insurance">
+      <Name>Insurance other than health (line 15)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/interestPaid">
+      <Name>Interest (line 16)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/legalAndProfessional">
+      <Name>Legal and professional services (line 17)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/officeExpense">
+      <Name>Office expense (line 18)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/rentOrLease">
+      <Name>Rent or lease (line 20)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/repairsAndMaintenance">
+      <Name>Repairs and maintenance (line 21)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/supplies">
+      <Name>Supplies (line 22)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/taxesAndLicenses">
+      <Name>Taxes and licenses (line 23)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/travel">
+      <Name>Travel (line 24a)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/deductibleMeals">
+      <Name>Deductible meals, after the 50 percent limit (line 24b)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/utilities">
+      <Name>Utilities (line 25)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/wagesPaid">
+      <Name>Wages paid (line 26)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/otherExpenses">
+      <Name>Other expenses (line 27a)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/businesses/*/grossReceipts">
+      <Name>Gross receipts (line 1)</Name>
+      <Derived>
+        <Add>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../receipts1099Nec" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../receipts1099Nec" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../receipts1099K" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../receipts1099K" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../otherReceipts" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../otherReceipts" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/grossIncome">
+      <Name>Gross income (line 7)</Name>
+      <Derived>
+        <Add>
+          <Subtract>
+            <Minuend>
+              <Dependency path="../grossReceipts" />
+            </Minuend>
+            <Subtrahends>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="../returnsAndAllowances" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <Dependency path="../returnsAndAllowances" />
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="../costOfGoodsSold" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <Dependency path="../costOfGoodsSold" />
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Subtrahends>
+          </Subtract>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../otherBusinessIncome" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../otherBusinessIncome" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/totalExpenses">
+      <Name>Total expenses (line 28)</Name>
+      <Derived>
+        <Add>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../advertising" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../advertising" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../carAndTruckExpenses" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../carAndTruckExpenses" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../commissionsAndFees" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../commissionsAndFees" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../contractLabor" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../contractLabor" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../insurance" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../insurance" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../interestPaid" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../interestPaid" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../legalAndProfessional" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../legalAndProfessional" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../officeExpense" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../officeExpense" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../rentOrLease" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../rentOrLease" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../repairsAndMaintenance" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../repairsAndMaintenance" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../supplies" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../supplies" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../taxesAndLicenses" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../taxesAndLicenses" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../travel" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../travel" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../deductibleMeals" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../deductibleMeals" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../utilities" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../utilities" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../wagesPaid" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../wagesPaid" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../otherExpenses" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../otherExpenses" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/netProfit">
+      <Name>Net profit or loss (line 31)</Name>
+      <Derived>
+        <Round>
+          <Subtract>
+            <Minuend>
+              <Dependency path="../grossIncome" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="../totalExpenses" />
+            </Subtrahends>
+          </Subtract>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/hasBusinesses">
+      <Name>The return has at least one Schedule C</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/businesses" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/businesses" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerNetProfit">
+      <Name>Primary filer: net profit from all businesses (Schedule SE line 2)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/hasBusinesses" />
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/primaryFilerBusinesses/*/netProfit" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerNetEarningsFromSelfEmployment">
+      <Name>Primary filer: net earnings from self-employment (line 4a)</Name>
+      <Description>92.35 percent of net profit; a loss is carried as is.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/primaryFilerNetProfit" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <Multiply>
+                  <Rational>9235/10000</Rational>
+                  <Dependency path="/primaryFilerNetProfit" />
+                </Multiply>
+              </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dependency path="/primaryFilerNetProfit" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerOwesSelfEmploymentTax">
+      <Name>Primary filer: net earnings are $400 or more</Name>
+      <Derived>
+        <GreaterThanOrEqual>
+          <Left>
+            <Dependency path="/primaryFilerNetEarningsFromSelfEmployment" />
+          </Left>
+          <Right>
+            <Dollar>400</Dollar>
+          </Right>
+        </GreaterThanOrEqual>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerSocialSecurityWagesAndTips">
+      <Name>Primary filer: Social Security wages and tips from Forms W-2 (line 8a)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/formW2s" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Add>
+                <CollectionSum>
+                  <Dependency path="/primaryFilerW2s/*/oasdiWages" />
+                </CollectionSum>
+                <CollectionSum>
+                  <Dependency path="/primaryFilerW2s/*/oasdiTips" />
+                </CollectionSum>
+              </Add>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerSelfEmploymentSocialSecurityBase">
+      <Name>Primary filer: earnings subject to the Social Security part</Name>
+      <Description>Line 6 limited by line 9: the wage base less Social Security wages already taxed.</Description>
+      <Derived>
+        <LesserOf>
+          <Dependency path="/primaryFilerNetEarningsFromSelfEmployment" />
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Subtract>
+              <Minuend>
+                <Dependency path="/maxOasdiWagesOnMultipleW2sForOnePerson" />
+              </Minuend>
+              <Subtrahends>
+                <Dependency path="/primaryFilerSocialSecurityWagesAndTips" />
+              </Subtrahends>
+            </Subtract>
+          </GreaterOf>
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerSelfEmploymentSocialSecurityTax">
+      <Name>Primary filer: Social Security part, 12.4 percent (line 10)</Name>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>124/1000</Rational>
+            <Dependency path="/primaryFilerSelfEmploymentSocialSecurityBase" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerSelfEmploymentMedicareTax">
+      <Name>Primary filer: Medicare part, 2.9 percent (line 11)</Name>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>29/1000</Rational>
+            <Dependency path="/primaryFilerNetEarningsFromSelfEmployment" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerSelfEmploymentTax">
+      <Name>Primary filer: self-employment tax (line 12)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/primaryFilerOwesSelfEmploymentTax" />
+            </When>
+            <Then>
+              <Add>
+                <Dependency path="/primaryFilerSelfEmploymentSocialSecurityTax" />
+                <Dependency path="/primaryFilerSelfEmploymentMedicareTax" />
+              </Add>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerDeductibleSelfEmploymentTax">
+      <Name>Primary filer: deduction for half of self-employment tax (line 13)</Name>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>1/2</Rational>
+            <Dependency path="/primaryFilerSelfEmploymentTax" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerSelfEmploymentEarnedIncome">
+      <Name>Primary filer: earned income from self-employment</Name>
+      <Description>Net profit less the deductible half of self-employment tax. Used for the earned income credit, child tax credit, dependent care credit and a dependent's standard deduction.</Description>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/primaryFilerNetProfit" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/primaryFilerDeductibleSelfEmploymentTax" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerEarnedIncomeBase">
+      <Name>Primary filer: wages plus self-employment earned income</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Add>
+            <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+            <Dependency path="/primaryFilerSelfEmploymentEarnedIncome" />
+          </Add>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerNetProfit">
+      <Name>Secondary filer: net profit from all businesses (Schedule SE line 2)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/hasBusinesses" />
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/secondaryFilerBusinesses/*/netProfit" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerNetEarningsFromSelfEmployment">
+      <Name>Secondary filer: net earnings from self-employment (line 4a)</Name>
+      <Description>92.35 percent of net profit; a loss is carried as is.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/secondaryFilerNetProfit" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <Multiply>
+                  <Rational>9235/10000</Rational>
+                  <Dependency path="/secondaryFilerNetProfit" />
+                </Multiply>
+              </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dependency path="/secondaryFilerNetProfit" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerOwesSelfEmploymentTax">
+      <Name>Secondary filer: net earnings are $400 or more</Name>
+      <Derived>
+        <GreaterThanOrEqual>
+          <Left>
+            <Dependency path="/secondaryFilerNetEarningsFromSelfEmployment" />
+          </Left>
+          <Right>
+            <Dollar>400</Dollar>
+          </Right>
+        </GreaterThanOrEqual>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerSocialSecurityWagesAndTips">
+      <Name>Secondary filer: Social Security wages and tips from Forms W-2 (line 8a)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/formW2s" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Add>
+                <CollectionSum>
+                  <Dependency path="/secondaryFilerW2s/*/oasdiWages" />
+                </CollectionSum>
+                <CollectionSum>
+                  <Dependency path="/secondaryFilerW2s/*/oasdiTips" />
+                </CollectionSum>
+              </Add>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerSelfEmploymentSocialSecurityBase">
+      <Name>Secondary filer: earnings subject to the Social Security part</Name>
+      <Description>Line 6 limited by line 9: the wage base less Social Security wages already taxed.</Description>
+      <Derived>
+        <LesserOf>
+          <Dependency path="/secondaryFilerNetEarningsFromSelfEmployment" />
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Subtract>
+              <Minuend>
+                <Dependency path="/maxOasdiWagesOnMultipleW2sForOnePerson" />
+              </Minuend>
+              <Subtrahends>
+                <Dependency path="/secondaryFilerSocialSecurityWagesAndTips" />
+              </Subtrahends>
+            </Subtract>
+          </GreaterOf>
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerSelfEmploymentSocialSecurityTax">
+      <Name>Secondary filer: Social Security part, 12.4 percent (line 10)</Name>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>124/1000</Rational>
+            <Dependency path="/secondaryFilerSelfEmploymentSocialSecurityBase" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerSelfEmploymentMedicareTax">
+      <Name>Secondary filer: Medicare part, 2.9 percent (line 11)</Name>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>29/1000</Rational>
+            <Dependency path="/secondaryFilerNetEarningsFromSelfEmployment" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerSelfEmploymentTax">
+      <Name>Secondary filer: self-employment tax (line 12)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/secondaryFilerOwesSelfEmploymentTax" />
+            </When>
+            <Then>
+              <Add>
+                <Dependency path="/secondaryFilerSelfEmploymentSocialSecurityTax" />
+                <Dependency path="/secondaryFilerSelfEmploymentMedicareTax" />
+              </Add>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerDeductibleSelfEmploymentTax">
+      <Name>Secondary filer: deduction for half of self-employment tax (line 13)</Name>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>1/2</Rational>
+            <Dependency path="/secondaryFilerSelfEmploymentTax" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerSelfEmploymentEarnedIncome">
+      <Name>Secondary filer: earned income from self-employment</Name>
+      <Description>Net profit less the deductible half of self-employment tax. Used for the earned income credit, child tax credit, dependent care credit and a dependent's standard deduction.</Description>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/secondaryFilerNetProfit" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/secondaryFilerDeductibleSelfEmploymentTax" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerEarnedIncomeBase">
+      <Name>Secondary filer: wages plus self-employment earned income</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Add>
+            <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+            <Dependency path="/secondaryFilerSelfEmploymentEarnedIncome" />
+          </Add>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businessIncome">
+      <Name>Business income or loss (Schedule 1 line 3)</Name>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Dependency path="/primaryFilerNetProfit" />
+          <Switch>
+            <Case>
+              <When>
+                <Dependency path="/isFilingStatusMFJ" />
+              </When>
+              <Then>
+                <Dependency path="/secondaryFilerNetProfit" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/selfEmploymentTax">
+      <Name>Self-employment tax (Schedule 2 line 4)</Name>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Dependency path="/primaryFilerSelfEmploymentTax" />
+          <Switch>
+            <Case>
+              <When>
+                <Dependency path="/isFilingStatusMFJ" />
+              </When>
+              <Then>
+                <Dependency path="/secondaryFilerSelfEmploymentTax" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/deductibleSelfEmploymentTax">
+      <Name>Deductible part of self-employment tax (Schedule 1 line 15)</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/primaryFilerDeductibleSelfEmploymentTax" />
+          <Switch>
+            <Case>
+              <When>
+                <Dependency path="/isFilingStatusMFJ" />
+              </When>
+              <Then>
+                <Dependency path="/secondaryFilerDeductibleSelfEmploymentTax" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/selfEmploymentEarnedIncome">
+      <Name>Earned income from self-employment, whole return</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/primaryFilerSelfEmploymentEarnedIncome" />
+          <Switch>
+            <Case>
+              <When>
+                <Dependency path="/isFilingStatusMFJ" />
+              </When>
+              <Then>
+                <Dependency path="/secondaryFilerSelfEmploymentEarnedIncome" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/earnedIncomeSubtotal">
+      <Name>Wages plus self-employment earned income, not below zero</Name>
+      <Description>Replaces wages alone wherever Direct File used wages as earned income.</Description>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Add>
+            <Dependency path="/employerIncomeSubtotal" />
+            <Dependency path="/selfEmploymentEarnedIncome" />
+          </Add>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qualifiedBusinessIncome">
+      <Name>Qualified business income (Form 8995)</Name>
+      <Description>Net profit less the deductible half of self-employment tax. Treas. Reg. 1.199A-3(b)(1)(vi).</Description>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/businessIncome" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/deductibleSelfEmploymentTax" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/taxableIncomeBeforeQbiDeduction">
+      <Name>Taxable income before the qualified business income deduction</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/agi" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/standardOrItemizedDeductions" />
+              <Dependency path="/schedule1ATotalDeductions" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qualifiedBusinessIncomeDeductionBeforeMinimum">
+      <Name>20 percent limit (Form 8995 lines 5 to 15)</Name>
+      <Derived>
+        <Round>
+          <LesserOf>
+            <Multiply>
+              <Rational>20/100</Rational>
+              <Dependency path="/qualifiedBusinessIncome" />
+            </Multiply>
+            <Multiply>
+              <Rational>20/100</Rational>
+              <GreaterOf>
+                <Dollar>0</Dollar>
+                <Subtract>
+                  <Minuend>
+                    <Dependency path="/taxableIncomeBeforeQbiDeduction" />
+                  </Minuend>
+                  <Subtrahends>
+                    <Dependency path="/qualifiedDividends" />
+                    <GreaterOf>
+                      <Dollar>0</Dollar>
+                      <Dependency path="/capitalGainsOrLosses" />
+                    </GreaterOf>
+                  </Subtrahends>
+                </Subtract>
+              </GreaterOf>
+            </Multiply>
+          </LesserOf>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/selfEmploymentNeedsForm8959">
+      <Name>Additional Medicare Tax may apply (not supported)</Name>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Add>
+              <Dependency path="/employerIncomeSubtotal" />
+              <GreaterOf>
+                <Dollar>0</Dollar>
+                <Add>
+                  <Dependency path="/primaryFilerNetEarningsFromSelfEmployment" />
+                  <Switch>
+                    <Case>
+                      <When>
+                        <Dependency path="/isFilingStatusMFJ" />
+                      </When>
+                      <Then>
+                        <Dependency path="/secondaryFilerNetEarningsFromSelfEmployment" />
+                      </Then>
+                    </Case>
+                    <Case>
+                      <When>
+                        <True />
+                      </When>
+                      <Then>
+                        <Dollar>0</Dollar>
+                      </Then>
+                    </Case>
+                  </Switch>
+                </Add>
+              </GreaterOf>
+            </Add>
+          </Left>
+          <Right>
+            <Switch>
+              <Case>
+                <When>
+                  <Dependency path="/isFilingStatusMFJ" />
+                </When>
+                <Then>
+                  <Dollar>250000</Dollar>
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <Dependency path="/isFilingStatusMFS" />
+                </When>
+                <Then>
+                  <Dollar>125000</Dollar>
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>200000</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/selfEmploymentOverQbiThreshold">
+      <Name>Taxable income is over the section 199A threshold (not supported)</Name>
+      <Description>Rev. Proc. 2025-32 section 4.26.</Description>
+      <Derived>
+        <All>
+          <Dependency path="/hasBusinesses" />
+          <GreaterThan>
+            <Left>
+              <Dependency path="/taxableIncomeBeforeQbiDeduction" />
+            </Left>
+            <Right>
+              <Switch>
+                <Case>
+                  <When>
+                    <Dependency path="/isFilingStatusMFJ" />
+                  </When>
+                  <Then>
+                    <Dollar>403500</Dollar>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <Dependency path="/isFilingStatusMFS" />
+                  </When>
+                  <Then>
+                    <Dollar>201775</Dollar>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>201750</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Right>
+          </GreaterThan>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/selfEmploymentHasLoss">
+      <Name>A filer has an overall business loss (not supported)</Name>
+      <Derived>
+        <Any>
+          <LessThan>
+            <Left>
+              <Dependency path="/primaryFilerNetProfit" />
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </LessThan>
+          <All>
+            <Dependency path="/isFilingStatusMFJ" />
+            <LessThan>
+              <Left>
+                <Dependency path="/secondaryFilerNetProfit" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </LessThan>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/selfEmploymentNotMateriallyParticipating">
+      <Name>A business without material participation (not supported)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/hasBusinesses" />
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Count>
+                    <Dependency path="/businesses/*/notMateriallyParticipating" />
+                  </Count>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/selfEmploymentOutOfScope">
+      <Name>This return's self-employment facts are outside what the software supports</Name>
+      <Derived>
+        <Any>
+          <Dependency path="/selfEmploymentNeedsForm8959" />
+          <Dependency path="/selfEmploymentOverQbiThreshold" />
+          <Dependency path="/selfEmploymentHasLoss" />
+          <Dependency path="/selfEmploymentNotMateriallyParticipating" />
+        </Any>
+      </Derived>
+    </Fact>
+
+  </Facts>
+</FactDictionaryModule>

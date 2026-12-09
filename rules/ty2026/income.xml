@@ -784,6 +784,7 @@
           <Add>
             <Dependency module="unemployment" path="/unemploymentCompensation" />
             <Dependency path="/schedule1TotalOtherIncome" />
+            <Dependency path="/businessIncome" />
           </Add>
         </Round>
       </Derived>
@@ -850,7 +851,7 @@
       <Derived>
         <Round>
           <Add>
-            <Dependency path="/employerIncomeSubtotal" />
+            <Dependency path="/earnedIncomeSubtotal" />
             <Dependency module="formW2s" path="/allCombatPay" />
           </Add>
         </Round>
@@ -1167,7 +1168,7 @@
 
       <Derived>
         <Add>
-          <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+          <Dependency path="/primaryFilerEarnedIncomeBase" />
           <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
         </Add>
       </Derived>
@@ -1178,7 +1179,7 @@
 
       <Derived>
         <Add>
-          <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+          <Dependency path="/secondaryFilerEarnedIncomeBase" />
           <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
         </Add>
       </Derived>
@@ -1559,7 +1560,7 @@
       <Derived>
         <Round>
           <Add>
-            <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+            <Dependency path="/primaryFilerEarnedIncomeBase" />
             <Dependency path="/cdccPrimaryFilerCombatPayForBenefits" />
             <!-- OUT OF SCOPE: earned income calculations when student/disabled -->
             <!-- OUT OF SCOPE: earned income from Schedule SE (Form 1040) -->
@@ -1585,7 +1586,7 @@
       <Derived>
         <Round>
           <Add>
-            <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+            <Dependency path="/secondaryFilerEarnedIncomeBase" />
             <Dependency path="/cdccSecondaryFilerCombatPayForBenefits" />
             <!-- OUT OF SCOPE: earned income calculations when student/disabled -->
             <!-- OUT OF SCOPE: earned income from Schedule SE (Form 1040) -->

@@ -27,91 +27,28 @@ Not covered (build new): Schedule C, Schedule SE, 1099-NEC business income, educ
 dividends, itemized deductions, capital gains, all TY2025/TY2026 law changes (Schedule 1-A),
 paid-preparer data (8879, 8867, preparer block), every Ohio form.
 
-## How much our engine runs today
+## How much our engine runs (updated 2026-12-09, second pass)
 
-```
-facts: 3030  writable: 615  derived: 2415  tagged for MeF export: 611
-derived facts our engine can already evaluate: 1174 of 2415 (48%)
+- Operators implemented cover 97% of the computed facts. Still missing: name and string formatting
+  helpers used for the e-file output (Paste, AsString, IndexOf, TruncateNameForMeF, ...) and Today.
+- All 161 saved Direct File returns load and compute AGI, taxable income, total tax, payments,
+  refund and balance due, each marked complete.
 
-per module (facts / derived / runnable):
-  cdcc                          199  166  115
-  constants                      48   48   34
-  copy                            2    2    2
-  ctcOdc                         78   74   69
-  dependentsBenefitSplit         39   26    0
-  dependentsRelationship         21   16    0
-  educatorAdjustment             13   10    8
-  eitc                           99   89   81
-  elderlyAndDisabled             97   87   63
-  estimatedPayments              13    7    6
-  familyAndHousehold            263  220   15
-  filers                        242  181  124
-  filingStatus                   46   44   37
-  flow                           36   26   25
-  form1099Misc                   25   17    6
-  form1099Rs                    177  131    4
-  formW2s                       374  268   31
-  hsa                           222  188   46
-  imported                       68   12    5
-  income                         87   78   77
-  interest                       83   58    9
-  mefTypes                        6    6    6
-  paymentMethod                  16   12   12
-  ptc                           392  324  147
-  refundPrefs                    24   15    8
-  saversCredits                  86   83   78
-  schedule2                       2    2    2
-  schedule3                      14   14   14
-  signing                        46   30   26
-  socialSecurity                 43   35   16
-  spouseSection                  34   29   25
-  standardDeduction              15   15   15
-  studentLoanAdjustment          23   20   20
-  taxCalculations                46   46   43
-  unemployment                   50   35    5
-  validations                     1    1    0
+## What has actually been verified, and what has not
 
-operators still to implement (derived facts using each):
-  Filter                 112
-  CollectionSum          101
-  CollectionSize         90
-  EnumOptions            62
-  Value                  22
-  Allow                  19
-  Input                  19
-  StripChars             19
-  EnumOptionsContains    15
-  Options                15
-  Trim                   12
-  Multiplicand           11
-  StepwiseMultiply       11
-  Rate                   11
-  Collection             11
-  Index                  10
-  IndexOf                10
-  Length                 9
-  Paste                  8
-  AsString               7
-  EnumOption             7
-  Condition              7
-  Find                   4
-  ToUpper                4
-  RoundToInt             4
-  LastName               2
-  MiddleInitial          2
-  FirstName              2
-  TruncateNameForMeF     2
-  Suffix                 2
-  EnumOptionsSize        2
-  TruncateCents          2
-  EIN                    1
-  FirstNCollectionItems  1
-  Days                   1
-  Minimum                1
-  AsDecimalString        1
-  Today                  1
-```
+The saved returns contain inputs only. Direct File published expected values for just one of them
+(three figures for ats-1). So "it computes" is not yet "it is right" for most facts.
 
-Next engine work, in order of payoff: collections (Filter, CollectionSum, CollectionSize, Find, "*" and
-"../" paths), enum option sets, StepwiseMultiply (the tax brackets), string helpers. Then replay the
-163 scenarios and compare every computed fact.
+Verified:
+- Tax on taxable income for all 161 returns, against an independent re-computation of the TY2024
+  Tax Table and brackets in tests/test_scenarios.py. All 161 match.
+- Standard deduction for the 152 returns where the filer is not a dependent. All match.
+- single-50k-no-credits end to end, by hand. ats-1 against Direct File's three golden values.
+
+Not yet verified: every credit (EITC, child tax credit, child care, premium tax credit, saver's,
+elderly), HSA, Social Security taxability, 1099-R handling. The plan for these is to run the
+original Scala engine on the same 161 returns and compare every fact, plus hand-checked cases.
+
+Known gaps in the port: `explain` (trace of how a number was reached) was dropped in the rewrite and
+needs to come back; TIN "all zeros allowed" flag; nested collections; writable-value limits
+(`<Limit>`) are not enforced.

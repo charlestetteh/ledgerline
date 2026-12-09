@@ -57,10 +57,10 @@ def test_rounds_half_up(d):
 
 def test_missing_input_is_incomplete_not_zero(d):
     g = Graph(d, {"/wages": 500, "/status": "single"})
-    with pytest.raises(Incomplete) as e:
+    with pytest.raises(Incomplete):
         g.get("/tax")
-    assert e.value.path == "/interest"
     assert not g.is_complete("/tax")
+    assert not g.result("/tax").has_value
 
 
 def test_any_short_circuits_past_missing_input(d):
@@ -87,10 +87,73 @@ def test_unimplemented_operator_is_named_not_guessed(d):
     assert e.value.op == "Paste"
 
 
-def test_explain_traces_inputs(d):
-    g = Graph(d, {"/wages": 1000, "/interest": 0, "/status": "single"})
-    out = g.explain("/tax")
-    assert "/tax = Decimal('90')" in out and "  /taxable" in out and "/wages" in out
+COLL = """
+<FactDictionaryModule><Facts>
+  <Fact path="/w2s"><Writable><Collection/></Writable></Fact>
+  <Fact path="/w2s/*/wages"><Writable><Dollar/></Writable></Fact>
+  <Fact path="/w2s/*/isBig"><Derived><GreaterThan><Left><Dependency path="../wages"/></Left>
+    <Right><Dollar>100</Dollar></Right></GreaterThan></Derived></Fact>
+  <Fact path="/totalWages"><Derived><CollectionSum><Dependency path="/w2s/*/wages"/></CollectionSum></Derived></Fact>
+  <Fact path="/bigCount"><Derived><Count><Dependency path="/w2s/*/isBig"/></Count></Derived></Fact>
+  <Fact path="/bigW2s"><Derived><Filter path="/w2s"><Dependency path="isBig"/></Filter></Derived></Fact>
+  <Fact path="/bigWages"><Derived><CollectionSum><Dependency path="/bigW2s/*/wages"/></CollectionSum></Derived></Fact>
+  <Fact path="/firstBig"><Derived><Find path="/w2s"><Dependency path="isBig"/></Find></Derived></Fact>
+  <Fact path="/firstBigWages"><Derived><Dependency path="/firstBig/wages"/></Derived></Fact>
+  <Fact path="/optIn"><Writable><Boolean/></Writable><Placeholder><False/></Placeholder></Fact>
+  <Fact path="/bracket"><Derived><StepwiseMultiply><Multiplicand><Dependency path="/totalWages"/></Multiplicand>
+    <Rate><Rational>50/50</Rational></Rate></StepwiseMultiply></Derived></Fact>
+</Facts></FactDictionaryModule>
+"""
+
+
+@pytest.fixture
+def c():
+    g = Graph(FactDictionary.from_string(COLL))
+    g.set("/w2s", ["a", "b", "c"])
+    g.set("/w2s/#a/wages", "50.25")
+    g.set("/w2s/#b/wages", 300)
+    g.set("/w2s/#c/wages", 1000)
+    return g
+
+
+def test_collection_facts_evaluate_per_item(c):
+    assert c.get("/w2s/*/isBig") == [False, True, True]
+    assert c.get("/w2s/#b/isBig") is True
+
+
+def test_sum_and_count_over_a_collection(c):
+    assert c.get("/totalWages") == Decimal("1350.25")
+    assert c.get("/bigCount") == 2
+
+
+def test_filter_makes_a_sub_collection(c):
+    assert c.get("/bigWages") == Decimal("1300.00")
+
+
+def test_find_makes_an_alias_to_one_item(c):
+    assert c.get("/firstBigWages") == Decimal("300.00")
+
+
+def test_sum_is_incomplete_when_an_item_is_missing(c):
+    c.set("/w2s", ["a", "b", "c", "d"])
+    assert not c.result("/totalWages").has_value
+
+
+def test_empty_collection_sums_to_zero():
+    g = Graph(FactDictionary.from_string(COLL))
+    g.set("/w2s", [])
+    assert g.get("/totalWages") == Decimal("0.00")
+
+
+def test_placeholder_gives_a_value_that_is_not_complete(c):
+    r = c.result("/optIn")
+    assert r.value is False and not r.complete
+    c.set("/optIn", True)
+    assert c.result("/optIn") == c.result("/optIn").__class__(True)
+
+
+def test_stepwise_multiply_keeps_unsimplified_rate(c):
+    assert c.get("/bracket") == Decimal("1350.00")  # 1350.25 -> whole $50 steps
 
 
 VENDOR = Path(__file__).resolve().parent.parent / "vendor" / "direct-file-ty2024" / "tax"

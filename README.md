@@ -1,10 +1,13 @@
 # Ledgerline (working name)
 
 A private, preparer-side tool for preparing and e-filing Form 1040 and Ohio IT 1040 returns.
-Status: foundations. Nothing here can file a return yet.
+Status: the calculation engine runs the IRS Direct File TY2024 rules on 161 saved test returns.
+Nothing here can file a return yet, and the rules are still tax year 2024.
 
 - `ledgerline/factgraph.py`: fact-graph engine that reads the IRS Direct File fact dictionary format.
 - `vendor/direct-file-ty2024/`: the Direct File TY2024 fact dictionary (public domain / CC0), unmodified.
+- `ledgerline/scenario.py`: loads a saved Direct File return into the engine.
+- `tools/replay.py`: runs every saved return and prints the headline figures.
 - `tools/inventory.py`: reports what the dictionary holds and how much of it the engine can evaluate.
 - `docs/direct-file-inventory.md`: what carries over from Direct File and what is built new.
 

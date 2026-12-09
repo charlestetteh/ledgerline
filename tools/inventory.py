@@ -14,13 +14,12 @@ def main(src: str) -> None:
     d = FactDictionary.load(src)
     facts = list(d.facts.values())
     derived = [f for f in facts if f.derived is not None]
-    simple = lambda f: not any("*" in p or p.startswith("..") for p in d.dependencies(f))  # noqa: E731
-    runnable = [f for f in derived if d.operators_used(f) <= SUPPORTED and simple(f)]
+    runnable = [f for f in derived if d.operators_used(f) <= SUPPORTED]
     missing = Counter(op for f in derived for op in d.operators_used(f) - SUPPORTED)
 
     print(f"facts: {len(facts)}  writable: {sum(f.writable_type is not None for f in facts)}"
           f"  derived: {len(derived)}  tagged for MeF export: {sum(f.export_mef for f in facts)}")
-    print(f"derived facts our engine can already evaluate: {len(runnable)} of {len(derived)}"
+    print(f"derived facts whose operators are all implemented: {len(runnable)} of {len(derived)}"
           f" ({100 * len(runnable) // len(derived)}%)")
     print("\nper module (facts / derived / runnable):")
     for m in sorted({f.module for f in facts}):

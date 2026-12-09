@@ -30,6 +30,8 @@ default because it is not synced. Back the file up to an encrypted drive.
   question behind it is answered.
 - "Forms, line by line": every line of the 1040, its schedules, Form 8879 and the Ohio returns, with
   a print layout. It is a worksheet for review and for copying onto official forms, not a form to mail.
+- Where a figure comes from: select any line in the forms view, or any figure in the results panel,
+  to see the facts it was worked out from, and select those to go deeper.
 - "Questions still needed": the unanswered entries that stand between the return and its figures.
 - Warnings when a return uses something the rules do not yet cover (see `docs/ty2026.md`).
 

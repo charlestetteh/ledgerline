@@ -273,7 +273,7 @@ def render(graph: Graph, skip_blank: bool = True) -> list[dict]:
                 if skip_blank and known and isinstance(r.value, (int, Decimal)) and not isinstance(r.value, bool) \
                         and r.value == 0:
                     continue
-                lines.append({"line": number, "label": label, "value": text, "known": known})
+                lines.append({"line": number, "label": label, "value": text, "known": known, "fact": path})
             title = form.title
             if form.each:
                 name, known = _show(_result(graph, base + form.item_title)) if form.item_title else ("", False)

@@ -19,7 +19,7 @@ class Client:
     def __init__(self, app, host="127.0.0.1:8765"):
         self.app, self.host, self.cookie, self.token = app, host, None, ""
 
-    def request(self, method, path, body=None, token=True, cookie=True):
+    def request(self, method, path, body=None, token=True, cookie=True, query=""):
         headers = [(b"host", self.host.encode())]
         if cookie and self.cookie:
             headers.append((b"cookie", f"{COOKIE}={self.cookie}".encode()))
@@ -29,7 +29,7 @@ class Client:
         if body is not None:
             headers.append((b"content-type", b"application/json"))
         scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method,
-                 "scheme": "http", "path": path, "raw_path": path.encode(), "query_string": b"", "root_path": "",
+                 "scheme": "http", "path": path, "raw_path": path.encode(), "query_string": query.encode(), "root_path": "",
                  "headers": headers, "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 8765)}
         out = {"status": None, "headers": {}, "body": b""}
 
@@ -278,3 +278,14 @@ def test_forms_view_lists_the_lines_of_a_worked_return(client):
                      "not a substitute", "52,000"):
         assert expected in text, expected
     assert "Schedule C" not in text and "Form 8863" not in text
+
+
+def test_explain_shows_where_a_figure_comes_from(client):
+    client.unlock()
+    rid = simple_return(client)
+    assert client.get(f"/r/{rid}/explain")["status"] == 303            # no fact named: back to the forms
+    page = client.get(f"/r/{rid}/explain", query="fact=/formW2Withholding")
+    assert page["status"] == 200
+    assert "What it was worked out from" in page["text"] and "5,200" in page["text"]
+    assert client.get(f"/r/{rid}/explain", query="fact=/noSuchFact")["status"] == 303
+

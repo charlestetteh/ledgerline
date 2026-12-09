@@ -27,6 +27,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from .. import entry, forms
+from ..explain import explain
 from ..factgraph import Coll, FactDictionary, Graph, Item
 from ..needs import missing
 from ..newreturn import PRIMARY, SECONDARY, blank_return
@@ -183,7 +184,7 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         rows = []
         for path, label in screens.SUMMARY:
             r = graph.result(path)
-            rows.append((label, f"{r.value:,.0f}" if r.complete and r.has_value else None))
+            rows.append((label, f"{r.value:,.0f}" if r.complete and r.has_value else None, path))
         problems = []
         for path, text in screens.PROBLEMS:
             r = graph.result(path)
@@ -248,17 +249,24 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         needed = needed_paths(graph)
         ctx = dict(rid=rid, label=record.get("label") or "New return", sections=screens.SECTIONS, current=key,
                    summary=summary(graph, needed))
+        if key == "explain":
+            try:
+                found = explain(graph, request.query_params.get("fact", ""))
+            except Exception:
+                return RedirectResponse(f"/r/{rid}/forms", 303)
+            return page("return.html", request, explanation=found, form_view=None, needed_fields=None, view=None,
+                        section=None, **ctx)
         if key == "forms":
             return page("return.html", request, form_view=forms.render(graph), needed_fields=None, view=None,
-                        section=None, printed=time.strftime("%B %d, %Y"), **ctx)
+                        section=None, explanation=None, printed=time.strftime("%B %d, %Y"), **ctx)
         if key == "needed":
             fields = [f for f in (field(graph, p, set(needed), _needed_label(graph, p)) for p in needed) if f]
-            return page("return.html", request, needed_fields=fields, view=None, section=None, form_view=None, **ctx)
+            return page("return.html", request, needed_fields=fields, view=None, section=None, form_view=None, explanation=None, **ctx)
         if key not in screens.BY_KEY:
             return RedirectResponse(f"/r/{rid}/taxpayers", 303)
         section = screens.BY_KEY[key]
         return page("return.html", request, section=section, view=section_view(graph, section, set(needed)),
-                    needed_fields=None, form_view=None, **ctx)
+                    needed_fields=None, form_view=None, explanation=None, **ctx)
 
     def _needed_label(graph: Graph, path: str) -> str:
         fact = st.dictionary.facts[entry.abstract(path)]

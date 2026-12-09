@@ -1,0 +1,931 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<!-- Schedule 1-A (Form 1040), Additional Deductions. Not part of Direct File; written for Ledgerline.
+     Law: IRC 224 (tips), 225 (overtime), 163(h)(4) (car loan interest), 151(d)(5)(C) (seniors),
+     as added by Public Law 119-21. None of the dollar amounts are indexed for inflation.
+     Limits of this module, on purpose:
+       - Modified AGI is taken as AGI. Returns with section 911, 931 or 933 exclusions are out of scope.
+       - Tips are employee tips only. The self-employed limit in 224(c) arrives with Schedule C.
+       - Whether an amount is "qualified" (occupation, FLSA overtime, vehicle and loan tests) is
+         decided by the preparer before entry; these rules only apply the limits and phaseouts.
+       - A filer who is married must file jointly for tips, overtime and the senior deduction.
+         Married filing separately gets none of those three.
+       - A filer's Social Security number counts as valid for employment unless the return says it
+         is not. The entry screens must always ask that question when one of these deductions
+         is in play. -->
+<FactDictionaryModule>
+  <Facts>
+
+    <Fact path="/schedule1AMagi">
+      <Name>Modified AGI for Schedule 1-A</Name>
+      <Description>AGI plus section 911, 931 and 933 exclusions, which this software does not support.</Description>
+      <Derived>
+        <Dependency module="taxCalculations" path="/agi" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerQualifiedTipsWritable">
+      <Name>Primary filer qualified tips</Name>
+      <Description>Optional. The qualified tips this filer received, before any limit.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/primaryFilerQualifiedTipsEntered">
+      <Name>Primary filer qualified tips, zero when not entered</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/primaryFilerQualifiedTipsWritable" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="/primaryFilerQualifiedTipsWritable" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerQualifiedTips">
+      <Name>Primary filer qualified tips, counted only with a Social Security number valid for employment</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filers" path="/primaryFiler/tin/isSSN" />
+                <Not>
+                  <All>
+                    <IsComplete>
+                      <Dependency module="filers" path="/primaryFiler/ssnNotValidForEmployment" />
+                    </IsComplete>
+                    <Dependency module="filers" path="/primaryFiler/ssnNotValidForEmployment" />
+                  </All>
+                </Not>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/primaryFilerQualifiedTipsEntered" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerQualifiedTipsWritable">
+      <Name>Secondary filer qualified tips</Name>
+      <Description>Optional. The qualified tips this filer received, before any limit.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/secondaryFilerQualifiedTipsEntered">
+      <Name>Secondary filer qualified tips, zero when not entered</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/secondaryFilerQualifiedTipsWritable" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="/secondaryFilerQualifiedTipsWritable" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerQualifiedTips">
+      <Name>Secondary filer qualified tips, counted only with a Social Security number valid for employment</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filers" path="/secondaryFiler/tin/isSSN" />
+                <Not>
+                  <All>
+                    <IsComplete>
+                      <Dependency module="filers" path="/secondaryFiler/ssnNotValidForEmployment" />
+                    </IsComplete>
+                    <Dependency module="filers" path="/secondaryFiler/ssnNotValidForEmployment" />
+                  </All>
+                </Not>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/secondaryFilerQualifiedTipsEntered" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qualifiedTipsTotal">
+      <Name>Total qualified tips on the return</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/primaryFilerQualifiedTips" />
+          <Switch>
+            <Case>
+              <When>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+              </When>
+              <Then>
+                <Dependency path="/secondaryFilerQualifiedTips" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerQualifiedOvertimeWritable">
+      <Name>Primary filer qualified overtime compensation</Name>
+      <Description>Optional. The qualified overtime compensation this filer received, before any limit.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/primaryFilerQualifiedOvertimeEntered">
+      <Name>Primary filer qualified overtime compensation, zero when not entered</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/primaryFilerQualifiedOvertimeWritable" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="/primaryFilerQualifiedOvertimeWritable" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerQualifiedOvertime">
+      <Name>Primary filer qualified overtime compensation, counted only with a Social Security number valid for employment</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filers" path="/primaryFiler/tin/isSSN" />
+                <Not>
+                  <All>
+                    <IsComplete>
+                      <Dependency module="filers" path="/primaryFiler/ssnNotValidForEmployment" />
+                    </IsComplete>
+                    <Dependency module="filers" path="/primaryFiler/ssnNotValidForEmployment" />
+                  </All>
+                </Not>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/primaryFilerQualifiedOvertimeEntered" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerQualifiedOvertimeWritable">
+      <Name>Secondary filer qualified overtime compensation</Name>
+      <Description>Optional. The qualified overtime compensation this filer received, before any limit.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/secondaryFilerQualifiedOvertimeEntered">
+      <Name>Secondary filer qualified overtime compensation, zero when not entered</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/secondaryFilerQualifiedOvertimeWritable" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="/secondaryFilerQualifiedOvertimeWritable" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerQualifiedOvertime">
+      <Name>Secondary filer qualified overtime compensation, counted only with a Social Security number valid for employment</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filers" path="/secondaryFiler/tin/isSSN" />
+                <Not>
+                  <All>
+                    <IsComplete>
+                      <Dependency module="filers" path="/secondaryFiler/ssnNotValidForEmployment" />
+                    </IsComplete>
+                    <Dependency module="filers" path="/secondaryFiler/ssnNotValidForEmployment" />
+                  </All>
+                </Not>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/secondaryFilerQualifiedOvertimeEntered" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qualifiedOvertimeTotal">
+      <Name>Total qualified overtime compensation on the return</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/primaryFilerQualifiedOvertime" />
+          <Switch>
+            <Case>
+              <When>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+              </When>
+              <Then>
+                <Dependency path="/secondaryFilerQualifiedOvertime" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/tipsAndOvertimePhaseoutThreshold">
+      <Name>Modified AGI where the tips and overtime deductions start to shrink</Name>
+      <Description>IRC 224(b)(2), 225(b)(2)</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            </When>
+            <Then>
+              <Dollar>300000</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>150000</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/tipsAndOvertimeMagiExcess">
+      <Name>Modified AGI over the tips and overtime threshold</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/schedule1AMagi" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/tipsAndOvertimePhaseoutThreshold" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/tipsAndOvertimePhaseoutReduction">
+      <Name>Reduction of the tips or overtime deduction</Name>
+      <Description>$100 for each full $1,000 of modified AGI over the threshold.</Description>
+      <Derived>
+        <StepwiseMultiply>
+          <Multiplicand>
+            <Dependency path="/tipsAndOvertimeMagiExcess" />
+          </Multiplicand>
+          <Rate>
+            <Rational>100/1000</Rational>
+          </Rate>
+        </StepwiseMultiply>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qualifiedTipsDeduction">
+      <Name>Deduction for qualified tips</Name>
+      <Description>IRC 224. At most $25,000 per return.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <GreaterOf>
+                <Dollar>0</Dollar>
+                <Subtract>
+                  <Minuend>
+                    <LesserOf>
+                      <Dependency path="/qualifiedTipsTotal" />
+                      <Dollar>25000</Dollar>
+                    </LesserOf>
+                  </Minuend>
+                  <Subtrahends>
+                    <Dependency path="/tipsAndOvertimePhaseoutReduction" />
+                  </Subtrahends>
+                </Subtract>
+              </GreaterOf>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/overtimeDeductionLimit">
+      <Name>Most overtime that can be deducted</Name>
+      <Description>IRC 225(b)(1)</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            </When>
+            <Then>
+              <Dollar>25000</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>12500</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qualifiedOvertimeDeduction">
+      <Name>Deduction for qualified overtime compensation</Name>
+      <Description>IRC 225.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <GreaterOf>
+                <Dollar>0</Dollar>
+                <Subtract>
+                  <Minuend>
+                    <LesserOf>
+                      <Dependency path="/qualifiedOvertimeTotal" />
+                      <Dependency path="/overtimeDeductionLimit" />
+                    </LesserOf>
+                  </Minuend>
+                  <Subtrahends>
+                    <Dependency path="/tipsAndOvertimePhaseoutReduction" />
+                  </Subtrahends>
+                </Subtract>
+              </GreaterOf>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/carLoans">
+      <Name>Qualified passenger vehicle loans</Name>
+      <Writable>
+        <Collection />
+      </Writable>
+    </Fact>
+
+    <Fact path="/carLoans/*/vin">
+      <Name>Vehicle identification number</Name>
+      <Description>Required on the return for the interest to count. IRC 163(h)(4)(B)(iii).</Description>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>[A-HJ-NPR-Z0-9]{17}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/carLoans/*/interestPaid">
+      <Name>Interest paid on the loan during the year</Name>
+      <Description>Only the interest that meets the qualified passenger vehicle loan tests.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/carLoans/*/countedInterest">
+      <Name>Interest counted for this loan</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../vin" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../interestPaid" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="../interestPaid" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/carLoanInterestTotal">
+      <Name>Total qualified passenger vehicle loan interest</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/carLoans" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/carLoans/*/countedInterest" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/carLoanPhaseoutThreshold">
+      <Name>Modified AGI where the car loan interest deduction starts to shrink</Name>
+      <Description>IRC 163(h)(4)(C)(ii)</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            </When>
+            <Then>
+              <Dollar>200000</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>100000</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/carLoanMagiExcess">
+      <Name>Modified AGI over the car loan threshold</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/schedule1AMagi" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/carLoanPhaseoutThreshold" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/carLoanPhaseoutReduction">
+      <Name>Reduction of the car loan interest deduction</Name>
+      <Description>$200 for each $1,000, or part of $1,000, of modified AGI over the threshold.
+        Adding $999.99 before counting whole thousands rounds a partial thousand up.</Description>
+      <Derived>
+        <StepwiseMultiply>
+          <Multiplicand>
+            <Switch>
+              <Case>
+                <When>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency path="/carLoanMagiExcess" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                </When>
+                <Then>
+                  <Add>
+                    <Dependency path="/carLoanMagiExcess" />
+                    <Dollar>999.99</Dollar>
+                  </Add>
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Multiplicand>
+          <Rate>
+            <Rational>200/1000</Rational>
+          </Rate>
+        </StepwiseMultiply>
+      </Derived>
+    </Fact>
+
+    <Fact path="/carLoanInterestDeduction">
+      <Name>Deduction for qualified passenger vehicle loan interest</Name>
+      <Description>IRC 163(h)(4). At most $10,000 per return. Allowed for every filing status.</Description>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <LesserOf>
+                <Dependency path="/carLoanInterestTotal" />
+                <Dollar>10000</Dollar>
+              </LesserOf>
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/carLoanPhaseoutReduction" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/seniorDeductionPhaseoutThreshold">
+      <Name>Modified AGI where the senior deduction starts to shrink</Name>
+      <Description>IRC 151(d)(5)(C)(iii)</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            </When>
+            <Then>
+              <Dollar>150000</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>75000</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/seniorDeductionMagiExcess">
+      <Name>Modified AGI over the senior deduction threshold</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/schedule1AMagi" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/seniorDeductionPhaseoutThreshold" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/seniorDeductionPerPerson">
+      <Name>Senior deduction for each qualified individual</Name>
+      <Description>$6,000 less 6 percent of modified AGI over the threshold, not below zero.</Description>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dollar>6000</Dollar>
+            </Minuend>
+            <Subtrahends>
+              <Multiply>
+                <Rational>6/100</Rational>
+                <Dependency path="/seniorDeductionMagiExcess" />
+              </Multiply>
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerSeniorDeduction">
+      <Name>Primary filer senior deduction</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filers" path="/primaryFiler/age65OrOlder" />
+                <Dependency module="filers" path="/primaryFiler/tin/isSSN" />
+                <Not>
+                  <All>
+                    <IsComplete>
+                      <Dependency module="filers" path="/primaryFiler/ssnNotValidForEmployment" />
+                    </IsComplete>
+                    <Dependency module="filers" path="/primaryFiler/ssnNotValidForEmployment" />
+                  </All>
+                </Not>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/seniorDeductionPerPerson" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerSeniorDeduction">
+      <Name>Secondary filer senior deduction</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filers" path="/secondaryFiler/age65OrOlder" />
+                <Dependency module="filers" path="/secondaryFiler/tin/isSSN" />
+                <Not>
+                  <All>
+                    <IsComplete>
+                      <Dependency module="filers" path="/secondaryFiler/ssnNotValidForEmployment" />
+                    </IsComplete>
+                    <Dependency module="filers" path="/secondaryFiler/ssnNotValidForEmployment" />
+                  </All>
+                </Not>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/seniorDeductionPerPerson" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/seniorDeduction">
+      <Name>Enhanced deduction for seniors</Name>
+      <Description>IRC 151(d)(5)(C). The phaseout is already inside the per-person amount.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <GreaterOf>
+                <Dollar>0</Dollar>
+                <Subtract>
+                  <Minuend>
+                    <Add>
+                      <Dependency path="/primaryFilerSeniorDeduction" />
+                      <Switch>
+                        <Case>
+                          <When>
+                            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                          </When>
+                          <Then>
+                            <Dependency path="/secondaryFilerSeniorDeduction" />
+                          </Then>
+                        </Case>
+                        <Case>
+                          <When>
+                            <True />
+                          </When>
+                          <Then>
+                            <Dollar>0</Dollar>
+                          </Then>
+                        </Case>
+                      </Switch>
+                    </Add>
+                  </Minuend>
+                  <Subtrahends>
+                    <Dependency path="/schedule1AZero" />
+                  </Subtrahends>
+                </Subtract>
+              </GreaterOf>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/schedule1AZero">
+      <Name>Zero</Name>
+      <Derived>
+        <Dollar>0</Dollar>
+      </Derived>
+    </Fact>
+
+    <Fact path="/schedule1ATotalDeductions">
+      <Name>Total additional deductions from Schedule 1-A</Name>
+      <Description>Goes to the Form 1040 line for Schedule 1-A and reduces taxable income.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round>
+          <Add>
+            <Dependency path="/qualifiedTipsDeduction" />
+            <Dependency path="/qualifiedOvertimeDeduction" />
+            <Dependency path="/carLoanInterestDeduction" />
+            <Dependency path="/seniorDeduction" />
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

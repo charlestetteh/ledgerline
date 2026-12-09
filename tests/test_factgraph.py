@@ -27,7 +27,7 @@ MINI = """
   <Fact path="/blindOrRich"><Derived><Any><Dependency path="/isBlind"/>
     <GreaterThan><Left><Dependency path="/wages"/></Left><Right><Dollar>1000</Dollar></Right></GreaterThan>
   </Any></Derived></Fact>
-  <Fact path="/odd"><Derived><Paste><String>x</String></Paste></Derived></Fact>
+  <Fact path="/odd"><Derived><Frobnicate><String>x</String></Frobnicate></Derived></Fact>
 </Facts></FactDictionaryModule>
 """
 
@@ -84,7 +84,7 @@ def test_cannot_enter_a_derived_fact(d):
 def test_unimplemented_operator_is_named_not_guessed(d):
     with pytest.raises(UnsupportedOperator) as e:
         Graph(d).get("/odd")
-    assert e.value.op == "Paste"
+    assert e.value.op == "Frobnicate"
 
 
 COLL = """

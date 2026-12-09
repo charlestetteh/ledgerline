@@ -19,8 +19,8 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
-from datetime import date, timedelta
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -43,6 +43,19 @@ INCOMPLETE = Result(None, False, False)
 
 
 @dataclass(frozen=True)
+class Poison(Result):
+    """Stands in for a branch that failed (e.g. divided by zero). The reference engine
+    evaluates branches lazily, so the failure only counts if the branch is actually used."""
+    error: Exception | None = None
+
+
+def _use(r: Result) -> Result:
+    if isinstance(r, Poison) and r.error is not None:
+        raise r.error
+    return r
+
+
+@dataclass(frozen=True)
 class Vec:
     """Results for every item of a collection, in collection order."""
     items: tuple[Result, ...]
@@ -58,9 +71,9 @@ class Coll:
 
 @dataclass(frozen=True)
 class Item:
-    """One item of a collection."""
-    base: tuple[str, ...]
-    id: str
+    """One item of a collection. Two items are equal when their ids are."""
+    base: tuple[str, ...] = field(compare=False)
+    id: str = ""
 
     @property
     def path(self) -> tuple[str, ...]:
@@ -157,7 +170,8 @@ class FactDictionary:
 
 _STRUCTURAL = {"Case", "When", "Then", "Left", "Right", "Minuend", "Subtrahends",
                "Dividend", "Divisors", "Multiplicand", "Rate", "EnumOption",
-               "Condition", "Value", "Input", "Allow", "Options"}
+               "Condition", "Value", "Input", "Allow", "Options", "Collection", "Index",
+               "FirstName", "MiddleInitial", "LastName", "Suffix"}
 
 
 # ---------------------------------------------------------------- numbers
@@ -252,7 +266,8 @@ SUPPORTED = set(_COMPARE) | _LITERALS | {
     "Dependency", "Add", "Subtract", "Multiply", "Divide", "Switch", "All", "Any",
     "Not", "LesserOf", "GreaterOf", "Round", "IsComplete", "Count", "CollectionSum",
     "CollectionSize", "Filter", "Find", "StepwiseMultiply", "Minimum", "Maximum",
-    "StripChars", "Trim", "ToUpper", "TruncateCents", "Length", "RoundToInt", "EnumOptions", "EnumOptionsSize", "EnumOptionsContains",
+    "Paste", "AsString", "AsDecimalString", "EIN", "Today", "IndexOf",
+    "FirstNCollectionItems", "TruncateNameForMeF", "StripChars", "Trim", "ToUpper", "TruncateCents", "Length", "RoundToInt", "EnumOptions", "EnumOptionsSize", "EnumOptionsContains",
 }
 
 # ------------------------------------------------------------------ graph
@@ -270,7 +285,7 @@ def concrete(path: Iterable[str]) -> str:
 
 
 def _split(path: str) -> Ctx:
-    return tuple(s for s in path.split("/") if s)
+    return tuple(s for s in path.strip().split("/") if s)
 
 
 def vectorize(fn: Callable[..., Result], *args: MaybeVec) -> MaybeVec:
@@ -301,6 +316,7 @@ class Graph:
         self.dictionary = dictionary
         self._values: dict[str, Any] = {}
         self._cache: dict[Ctx, MaybeVec] = {}
+        self.now: datetime | None = None  # fixed "now" (UTC) for <Today>; None means the real clock
         for k, v in (values or {}).items():
             self.set(k, v)
 
@@ -364,6 +380,7 @@ class Graph:
         that cannot be reached because an alias on the way has no value; ok is
         False when an alias on the way was only a placeholder.
         """
+        path = path.strip()
         cur: list[tuple[Ctx | None, bool]] = [(() if path.startswith("/") else ctx, True)]
         multiple, vec_complete = False, True
         for seg in _split(path):
@@ -390,7 +407,9 @@ class Graph:
                         # p is an alias for a collection item: follow it.
                         r = self._fact(p)
                         if isinstance(r, Result) and r.has_value and isinstance(r.value, Item):
-                            nxt.append((r.value.path + (seg,), ok and r.complete))
+                            target = self._item_path(r.value)
+                            nxt.append((target + (seg,), ok and r.complete) if target is not None
+                                       else (None, False))
                             continue
                         if isinstance(r, Result) and not r.has_value:
                             nxt.append((None, False))
@@ -398,6 +417,18 @@ class Graph:
                     nxt.append((child, ok))
             cur = nxt
         return cur, multiple, vec_complete
+
+    def _item_path(self, item: Item) -> Ctx | None:
+        """Where an item's facts live: under the writable collection behind any filter.
+        None when the item is not (or no longer) a member of its collection."""
+        if not self._known(item.base):
+            return item.path
+        r = self._fact(item.base)
+        if not (isinstance(r, Result) and r.has_value and isinstance(r.value, Coll)):
+            return None
+        if item.id not in r.value.ids:
+            return None
+        return r.value.base + ("#" + item.id,)
 
     def _gather(self, refs: list[tuple[Ctx | None, bool]], multiple: bool,
                 complete: bool) -> MaybeVec:
@@ -454,6 +485,10 @@ class Graph:
             v = r.value
             if isinstance(v, date) and field in ("year", "month", "day"):
                 return Result(getattr(v, field), r.complete)
+            if isinstance(v, dict) and field == "foreignAddress" and "city" in v:
+                return Result(v.get("country", _USA) != _USA, r.complete)
+            if isinstance(v, dict) and field == "streetAddressLine2" and "city" in v:
+                return Result(v.get(field, ""), r.complete)
             if isinstance(v, dict) and field in v:
                 return Result(v[field], r.complete)
             if isinstance(v, dict) and field in _TIN_TESTS and "area" in v:
@@ -521,7 +556,7 @@ class Graph:
         if tag in ("Count", "CollectionSum", "Minimum", "Maximum"):
             return self._aggregate(tag, ev(kids[0]))
         if tag == "StripChars":
-            return vectorize(_strict(lambda text, allow: re.sub("[^" + allow + "]", "", text)),
+            return vectorize(_strict(lambda text, allow: re.sub("[^" + _java_class(allow) + "]", "", text)),
                              ev(el.find("Input")[0]), ev(el.find("Allow")[0]))
         if tag == "Trim":
             return vectorize(_strict(lambda t: re.sub(" +", " ", t).strip()), ev(kids[0]))
@@ -529,6 +564,39 @@ class Graph:
             return vectorize(_strict(str.upper), ev(kids[0]))
         if tag == "TruncateCents":
             return vectorize(_strict(_truncate_cents), ev(kids[0]))
+        if tag == "Paste":
+            sep = el.get("sep", " ")
+            return self._reduce(lambda a, b: b if a == "" else a if b == "" else f"{a}{sep}{b}",
+                                [ev(k) for k in kids])
+        if tag == "AsString":
+            return vectorize(_strict(_as_string), ev(kids[0]))
+        if tag == "AsDecimalString":
+            scale = Decimal(1).scaleb(-int(el.get("scale", "2")))
+            return vectorize(_strict(lambda r: str(
+                (Decimal(r.numerator) / Decimal(r.denominator)).quantize(scale, ROUND_HALF_UP))),
+                ev(kids[0]))
+        if tag == "EIN":
+            return Result({"prefix": text[:2], "serial": text[2:]})
+        if tag == "Today":
+            off = ev(kids[0])
+            hours = off.value if isinstance(off, Result) and off.has_value else 0
+            now = self.now or datetime.now(timezone.utc)
+            return Result((now + timedelta(hours=hours)).date())
+        if tag == "IndexOf":
+            def index_of(c: Result, i: Result) -> Result:
+                if not c.has_value or not i.has_value or not 0 <= i.value < len(c.value.ids):
+                    return INCOMPLETE
+                return Result(Item(c.value.base, c.value.ids[i.value]))
+            return vectorize(index_of, ev(el.find("Collection")[0]), ev(el.find("Index")[0]))
+        if tag == "FirstNCollectionItems":
+            return vectorize(_strict(lambda c, n: Coll(c.base, c.ids[:n])),
+                             ev(el.find("Collection")[0]), ev(el.find("Count")[0]))
+        if tag == "TruncateNameForMeF":
+            def name(*rs: Result) -> Result:
+                return Result(_mef_name(*[r.value if r.has_value else None for r in rs]),
+                              rs[0].complete and rs[2].complete)
+            return vectorize(name, *[ev(el.find(k)[0]) for k in
+                                     ("FirstName", "MiddleInitial", "LastName", "Suffix")])
         if tag == "Length":
             return vectorize(_strict(len), ev(kids[0]))
         if tag == "RoundToInt":
@@ -557,12 +625,18 @@ class Graph:
             return Result(value, all(r.complete for r in rs))
         return vectorize(run, *args)
 
+    def _try(self, el: ET.Element, ctx: Ctx) -> MaybeVec:
+        try:
+            return self._eval(el, ctx)
+        except ArithmeticError as e:
+            return Poison(None, False, False, e)
+
     def _all_any(self, kids: list[ET.Element], ctx: Ctx, short: bool) -> MaybeVec:
         """All (short=False) / Any (short=True). A complete deciding value wins outright."""
         def run(*thunks: Callable[[], Result]) -> Result:
             acc: Result | None = None
             for th in thunks:
-                r = th()
+                r = _use(th())
                 if r.has_value and r.complete and r.value is short:
                     return Result(short)
                 if acc is None:
@@ -574,14 +648,9 @@ class Graph:
                     acc = Result(v, acc.complete and r.complete)
             return acc if acc is not None else INCOMPLETE
 
-        # Evaluate lazily while everything is scalar; fall back to eager for vectors.
-        done: list[MaybeVec] = []
-        for k in kids:
-            r = self._eval(k, ctx)
-            done.append(r)
-            if isinstance(r, Result) and r.has_value and r.complete and r.value is short \
-                    and not any(isinstance(d, Vec) for d in done):
-                return Result(short)
+        # Every child is evaluated, as in the reference engine, so that the shape of the
+        # result (one value or one per collection item) never depends on short-circuiting.
+        done = [self._try(k, ctx) for k in kids]
         return vectorize(lambda *rs: run(*[(lambda r=r: r) for r in rs]), *done)
 
     def _switch(self, el: ET.Element, ctx: Ctx) -> MaybeVec:
@@ -590,25 +659,15 @@ class Graph:
         def run(pairs: list[tuple[Result, Callable[[], Result]]]) -> Result:
             complete = True
             for when, then in pairs:
+                _use(when)
                 complete = complete and when.complete
                 if when.has_value and when.value is True:
-                    r = then()
+                    r = _use(then())
                     return r if complete else r.as_placeholder()
             return INCOMPLETE
 
-        complete = True
-        for when_el, then_el in cases:  # scalar fast path, lazy in the Then branches
-            w = self._eval(when_el, ctx)
-            if isinstance(w, Vec):
-                break
-            complete = complete and w.complete
-            if w.has_value and w.value is True:
-                then = self._eval(then_el, ctx)
-                return then if complete else _map(then, Result.as_placeholder)
-        else:
-            return INCOMPLETE
-        whens = [self._eval(w, ctx) for w, _ in cases]
-        thens = [self._eval(t, ctx) for _, t in cases]
+        whens = [self._try(w, ctx) for w, _ in cases]
+        thens = [self._try(t, ctx) for _, t in cases]
         n = len(cases)
         return vectorize(
             lambda *rs: run([(rs[i], (lambda r=rs[n + i]: r)) for i in range(n)]),
@@ -677,6 +736,36 @@ class Graph:
         if isinstance(r, Result) and r.has_value and isinstance(r.value, Coll):
             return r.value.base
         return first or ()
+
+
+_USA = "United States of America"
+
+
+def _java_class(allow: str) -> str:
+    """Direct File builds "[^" + allow + "]" as a Java regex, where nested [..] are unions.
+    Python has no nested classes, so drop the inner brackets (escaped ones stay)."""
+    return re.sub(r"(?<!\\)[\[\]]", "", allow)
+
+
+def _as_string(v: Any) -> str:
+    if isinstance(v, dict):
+        if "email" in v:
+            return v["email"]
+        if "area" in v:
+            return f"{v['area']}-{v['group']}-{v['serial']}"
+        if "prefix" in v:
+            return f"{v['prefix']}-{v['serial']}"
+    return str(v)
+
+
+def _mef_name(first: str | None, middle: str | None, last: str | None, suffix: str | None) -> str:
+    def join(*parts: str | None) -> str:
+        return " ".join(p.strip() for p in parts if p is not None and p.strip() != "")
+    initial = (first or "")[:1] or None
+    abbreviated = join(initial, last, suffix)
+    options = [join(first, middle, last, suffix), join(first, last, suffix), abbreviated,
+               abbreviated[:34]]
+    return next(o for o in options if len(o) <= 35).strip()
 
 
 def _is_itin(t: dict[str, str]) -> bool:

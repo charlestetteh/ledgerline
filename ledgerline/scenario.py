@@ -17,8 +17,8 @@ def _unwrap(kind: str, item: Any, path: str, dictionary: FactDictionary) -> Any:
         return Decimal(str(item))
     if kind == "EnumWrapper":
         return item["value"][0]
-    if kind == "MultiEnumWrapper":
-        return frozenset(item["value"])
+    if kind in ("MultiEnumWrapper", "MultEnumWrapper"):
+        return frozenset(item.get("values", item.get("value", ())))
     if kind == "DayWrapper":
         return date.fromisoformat(item["date"])
     if kind == "CollectionWrapper":

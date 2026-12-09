@@ -27,28 +27,35 @@ Not covered (build new): Schedule C, Schedule SE, 1099-NEC business income, educ
 dividends, itemized deductions, capital gains, all TY2025/TY2026 law changes (Schedule 1-A),
 paid-preparer data (8879, 8867, preparer block), every Ohio form.
 
-## How much our engine runs (updated 2026-12-09, second pass)
+## How well our engine matches the original (2026-12-09)
 
-- Operators implemented cover 97% of the computed facts. Still missing: name and string formatting
-  helpers used for the e-file output (Paste, AsString, IndexOf, TruncateNameForMeF, ...) and Today.
-- All 161 saved Direct File returns load and compute AGI, taxable income, total tax, payments,
-  refund and balance due, each marked complete.
+Every operator the TY2024 dictionary uses is implemented.
 
-## What has actually been verified, and what has not
+The original Scala Fact Graph was built from source and run on all 161 saved returns with
+tools/reference/DumpFacts.scala, writing the result of every one of the 3,030 facts for each
+return. Our engine is compared with that on three points per fact: does it have a value, is it
+complete, and what is the value. Result: 487,828 of 487,830 fact results agree. tests/test_reference.py
+repeats this comparison on every test run.
 
-The saved returns contain inputs only. Direct File published expected values for just one of them
-(three figures for ats-1). So "it computes" is not yet "it is right" for most facts.
+The two that differ are in one scenario (edc-failing-validation-dev): the original engine refuses an
+imported address with country "USA" as invalid when loading the return. We do not validate entered
+values yet.
 
-Verified:
-- Tax on taxable income for all 161 returns, against an independent re-computation of the TY2024
-  Tax Table and brackets in tests/test_scenarios.py. All 161 match.
-- Standard deduction for the 152 returns where the filer is not a dependent. All match.
-- single-50k-no-credits end to end, by hand. ats-1 against Direct File's three golden values.
+Separately, tests/test_scenarios.py checks the tax on taxable income (all 161) and the standard
+deduction (152) against a calculation written independently from the TY2024 law, and one return by hand.
 
-Not yet verified: every credit (EITC, child tax credit, child care, premium tax credit, saver's,
-elderly), HSA, Social Security taxability, 1099-R handling. The plan for these is to run the
-original Scala engine on the same 161 returns and compare every fact, plus hand-checked cases.
+## What this does and does not establish
 
-Known gaps in the port: `explain` (trace of how a number was reached) was dropped in the rewrite and
-needs to come back; TIN "all zeros allowed" flag; nested collections; writable-value limits
-(`<Limit>`) are not enforced.
+It establishes that our engine computes what Direct File's engine computed for these 161 returns,
+including every credit. It does not establish more than that:
+
+- Agreement is with Direct File, not with the law directly. Direct File was in production for TY2024,
+  which is strong evidence, but a mistake in its rules would be reproduced here.
+- 161 returns do not reach every branch of 3,030 rules. Rules no scenario exercises are untested.
+- Addresses, TINs, EINs and bank accounts are compared on has-value and completeness, not content.
+- Six facts depend on today's date. The reference was produced on 2026-12-09 and the tests pin that moment.
+- Everything is tax year 2024.
+
+Known gaps in the port: entered values are not validated (`<Limit>` rules, address/TIN formats, the
+TIN "all zeros allowed" flag); `explain` (how a number was reached) was dropped in the rewrite and
+needs to come back; nested collections are not supported (the TY2024 dictionary has none).

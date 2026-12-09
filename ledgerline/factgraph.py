@@ -109,6 +109,8 @@ class FactDef:
     derived: ET.Element | None  # the expression element under <Derived>
     placeholder: ET.Element | None  # the expression element under <Placeholder>
     export_mef: bool
+    limits: tuple[tuple[str, str], ...] = ()  # (Min | Max | Match | MaxLength | MinLength, literal text)
+    description: str = ""
 
     @property
     def writable_type(self) -> str | None:
@@ -155,6 +157,9 @@ class FactDictionary:
                 derived=_only(fact.find("Derived")),
                 placeholder=_only(fact.find("Placeholder")),
                 export_mef=(export is not None and export.get("mef") == "true"),
+                limits=tuple((lim.get("type", ""), (lim[0].text or "").strip())
+                             for lim in fact.findall("Writable/Limit") if len(lim)),
+                description=" ".join((fact.findtext("Description") or "").split()),
             )
 
     def operators_used(self, fact: FactDef) -> set[str]:

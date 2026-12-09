@@ -4,6 +4,9 @@ missing(graph, "/totalTax") returns the concrete paths of writable facts that ha
 that the figure is actually waiting on, following only the branches the rules would take:
 a Switch stops at the first case it cannot decide, and an All or Any that is already decided
 needs nothing more.
+
+With first_only=True an undecided All or Any yields only its first unanswered condition, so the
+list reads like an interview: answer, ask again, and questions a "no" makes moot never appear.
 """
 import xml.etree.ElementTree as ET
 
@@ -19,7 +22,7 @@ def _complete(r) -> bool:
     return r.complete
 
 
-def missing(graph: Graph, path: str, limit: int = 200) -> list[str]:
+def missing(graph: Graph, path: str, limit: int = 200, first_only: bool = False) -> list[str]:
     found: dict[str, None] = {}
     seen: set = set()
 
@@ -94,7 +97,10 @@ def missing(graph: Graph, path: str, limit: int = 200) -> list[str]:
                 return
             for child, r in results:
                 if not _complete(r):
+                    before = len(found)
                     expr(child, ctx)
+                    if first_only and len(found) > before:
+                        return  # later conditions may never be asked once this one is answered
         elif tag in _ITEM_SCOPED and el.get("path"):
             collection = el.get("path", "")
             dependency(collection, ctx)

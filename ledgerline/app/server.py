@@ -177,7 +177,7 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
     def needed_paths(graph: Graph) -> list[str]:
         out: dict[str, None] = {}
         for target in screens.TARGETS:
-            for p in missing(graph, target):
+            for p in missing(graph, target, first_only=True):
                 out[p] = None
         return list(out)
 

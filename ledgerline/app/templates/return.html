@@ -98,8 +98,8 @@
   {% elif needed_fields is not none %}
     <h1>Questions still needed</h1>
     {% if needed_fields %}
-    <p class="muted">These answers stand between this return and its figures. The list shortens as you answer;
-       reload to see what remains.</p>
+    <p class="muted">These are the next answers the return is waiting on. An answer can bring up follow-up
+       questions or make others unnecessary, so use the button below after answering.</p>
     {% for f in needed_fields %}{{ control(f) }}{% endfor %}
     <p><a class="button" href="/r/{{ rid }}/needed">Show what is still needed</a></p>
     {% else %}

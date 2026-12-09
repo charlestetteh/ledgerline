@@ -265,3 +265,16 @@ def test_nothing_readable_is_written_to_disk(client, tmp_path):
         if f.is_file():
             data = f.read_bytes()
             assert b"Sample" not in data and b"400011234" not in data and b"Acme" not in data, f
+
+
+def test_forms_view_lists_the_lines_of_a_worked_return(client):
+    client.unlock()
+    rid = simple_return(client)
+    put(client, rid, "/ohioSchoolDistrictNumber", "2307")
+    page = client.get(f"/r/{rid}/forms")
+    assert page["status"] == 200
+    text = page["text"]
+    for expected in ("Form 1040", "Form W-2: Acme Test Co", "Ohio IT 1040", "Ohio SD 100", "Form 8879",
+                     "not a substitute", "52,000"):
+        assert expected in text, expected
+    assert "Schedule C" not in text and "Form 8863" not in text

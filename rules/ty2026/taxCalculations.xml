@@ -1438,7 +1438,8 @@
       <Description>Other taxes, including self-employment Line 21 of schedule 2 for line 23 of form
         1040</Description>
       <Derived>
-        <Dollar>0</Dollar>
+        <!-- Schedule 2 line 4 -->
+        <Dependency path="/selfEmploymentTax" />
       </Derived>
     </Fact>
 
@@ -1452,7 +1453,7 @@
         <Round>
           <Add>
             <Dependency path="/taxLessNonRefundableCredits" />
-            <Dependency path="/selfEmploymentTax" />
+            <Dependency path="/line21OfSchedule2" />
           </Add>
         </Round>
       </Derived>

@@ -143,8 +143,8 @@ ADDED_TERMS = [
      "Schedule 1 line 3 flows to Form 1040 line 8 with the other additional income"),
     ("taxCalculations", "/adjustmentsToIncomeExcludingStudentLoanInterest", "/educatorExpensesAdjustment",
      "/deductibleSelfEmploymentTax", "Schedule 1 line 15, IRC 164(f)"),
-    ("taxCalculations", "/totalTax", "/taxLessNonRefundableCredits", "/selfEmploymentTax",
-     "Schedule 2 line 4 is added after nonrefundable credits (Form 1040 line 23)"),
+    ("taxCalculations", "/totalTax", "/taxLessNonRefundableCredits", "/line21OfSchedule2",
+     "Other taxes from Schedule 2 are added after nonrefundable credits (Form 1040 line 23)"),
 ]
 
 # (module, fact path, old dependency, new dependency, why): Direct File used wages as earned income
@@ -317,6 +317,8 @@ NEW_DERIVED = [
      _just("/refundableAmericanOpportunityCredit", "Form 8863 line 8"), "Form 8863"),
     ("taxCalculations", "/qualifiedBusinessIncomeDeduction", QBI_DEDUCTION, "IRC 199A, Form 8995"),
     ("cdcc", "/cdccCareExpensesDecimalAmount", CDCC_RATE_2026, "IRC 21(a)(2) for 2026"),
+    ("taxCalculations", "/line21OfSchedule2", _just("/selfEmploymentTax", "Schedule 2 line 4"),
+     "Schedule 2 line 21: self-employment tax is the only other tax the software computes"),
 ]
 
 # Parts of the TY2024 dictionary that are known to be wrong for 2026 and are NOT yet updated.

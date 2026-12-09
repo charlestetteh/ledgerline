@@ -24,13 +24,15 @@ default because it is not synced. Back the file up to an encrypted drive.
 - A results panel beside every screen: federal AGI, taxable income, tax, payments, refund or amount
   owed, and the Ohio and school district figures. A figure shows "needs answers" until every
   question behind it is answered.
+- "Forms, line by line": every line of the 1040, its schedules, Form 8879 and the Ohio returns, with
+  a print layout. It is a worksheet for review and for copying onto official forms, not a form to mail.
 - "Questions still needed": the unanswered entries that stand between the return and its figures.
 - Warnings when a return uses something the rules do not yet cover (see `docs/ty2026.md`).
 
 ## What it does not do yet
 
 - It does not file anything. Nothing leaves the computer.
-- It does not print forms or produce the e-file XML. Those come next.
+- It does not fill in official forms, and the e-file output (docs/mef.md) is not usable for filing yet.
 - Field names come straight from the rule dictionary and some read awkwardly. "More entries" lists
   hold rarely used fields that have not been sorted into screens.
 - One preparer, one browser at a time.

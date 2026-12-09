@@ -103,7 +103,9 @@
     var button = e.target.closest("[data-action]");
     if (!button) { return; }
     var action = button.dataset.action;
-    if (action === "lock") {
+    if (action === "print") {
+      window.print();
+    } else if (action === "lock") {
       post("/api/lock").then(function () { window.location = "/unlock"; });
     } else if (action === "new-return") {
       post("/api/returns").then(function (data) { if (data.ok) { window.location = "/r/" + data.id; } });

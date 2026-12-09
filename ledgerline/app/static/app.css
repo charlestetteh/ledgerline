@@ -40,3 +40,14 @@ aside h2:first-child { margin-top:0; }
 .item { border:1px solid var(--line); border-radius:6px; margin:10px 0; padding:8px 14px 12px; } .item legend { font-weight:600; padding:0 6px; }
 details { margin-top:10px; } summary { cursor:pointer; color:var(--accent); }
 @media (max-width: 1000px) { .workspace { grid-template-columns:1fr; } .sections, aside { position:static; } }
+table.lines { width:100%; border-collapse:collapse; } table.lines td { padding:4px 8px; border-bottom:1px solid #eef1f4; vertical-align:top; }
+table.lines .no { width:52px; color:var(--muted); font-variant-numeric:tabular-nums; } table.lines .amt { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+table.lines tr.unknown .amt { color:var(--bad); }
+section.form { margin-top:18px; break-inside:avoid; }
+.printonly { display:none; }
+@media print {
+  body { background:#fff; font-size:12px; }
+  .bar, .sections, aside, .noprint, button { display:none !important; }
+  .printonly { display:block; }
+  .workspace { display:block; padding:0; } main { border:0; padding:0; }
+}

@@ -52,12 +52,30 @@
 <div class="workspace" data-rid="{{ rid }}">
   <nav class="sections">
     <a href="/r/{{ rid }}/needed" class="{{ 'on' if current == 'needed' }}">Questions still needed</a>
+    <a href="/r/{{ rid }}/forms" class="{{ 'on' if current == 'forms' }}">Forms, line by line</a>
     {% for s in sections %}<a href="/r/{{ rid }}/{{ s.key }}" class="{{ 'on' if current == s.key }}">{{ s.title }}</a>{% endfor %}
     <button class="quiet danger" data-action="delete-return">Delete this return</button>
   </nav>
 
   <main>
-  {% if needed_fields is not none %}
+  {% if form_view is not none %}
+    <div class="row noprint"><h1>Forms, line by line</h1><button data-action="print">Print</button></div>
+    <p class="note">A worksheet for review and for copying onto the official forms. It is not a substitute
+       form and must not be sent to the IRS or Ohio. Lines that are zero are left out. Line numbers follow
+       the 2025 federal forms and the draft 2026 Ohio booklet; check them against the final 2026 forms.</p>
+    <p class="printonly"><strong>{{ label }}</strong>, tax year {{ year }}. Worksheet printed {{ printed }}. Not for filing.</p>
+    {% for form in form_view %}
+    <section class="form">
+      <h2>{{ form.title }}</h2>
+      {% if form.note %}<p class="muted small">{{ form.note }}</p>{% endif %}
+      {% if form.lines %}
+      <table class="lines">
+        {% for l in form.lines %}<tr class="{{ '' if l.known else 'unknown' }}"><td class="no">{{ l.line }}</td><td>{{ l.label }}</td><td class="amt">{{ l.value }}</td></tr>{% endfor %}
+      </table>
+      {% else %}<p class="muted">Nothing to report.</p>{% endif %}
+    </section>
+    {% endfor %}
+  {% elif needed_fields is not none %}
     <h1>Questions still needed</h1>
     {% if needed_fields %}
     <p class="muted">These answers stand between this return and its figures. The list shortens as you answer;

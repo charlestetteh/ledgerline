@@ -1,0 +1,1814 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<!-- Ohio IT 1040 and SD 100 (school district income tax), tax year 2026.
+     Written for Ledgerline from the Ohio Department of Taxation's DRAFT 2026 instruction booklet
+     (marked subject to change until January 2027), the 2025 forms for line structure, and
+     Ohio Revised Code 5747.02, 5747.025, 5747.05, 5747.054, 5747.055, 5747.71 and 5748.01.
+     Recheck every figure against the final 2026 booklet before filing.
+     In scope: a full-year Ohio resident who lived in one school district all year.
+     Out of scope: part-year residents and nonresidents, more than one school district, amended
+     returns, lump sum credits, business credits, and the resident credit worksheet (a
+     preparer-computed resident credit can be entered).
+     Assumptions:
+       - Ohio business income is Schedule C net profit. Other business income (rents,
+         pass-through entities) is not built.
+       - Adjustments not listed here go in the "other additions" and "other deductions" entries,
+         computed by the preparer from the Ohio Schedule of Adjustments.
+       - Joint filing credit: each spouse is treated as having $500 of qualifying income when
+         each has $500 of wages; otherwise the preparer confirms it. Business income that is
+         deducted does not count.
+       - Amounts are rounded to whole dollars line by line, as the booklet requires. -->
+<FactDictionaryModule>
+  <Facts>
+
+    <Fact path="/ohioNonOhioMunicipalInterest">
+      <Name>Interest and dividends from non-Ohio state and local obligations</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioOtherAdditions">
+      <Name>Other additions from the Ohio Schedule of Adjustments</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioFederalObligationInterest">
+      <Name>Interest and dividends on U.S. obligations exempt from state tax</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioTaxableStateRefunds">
+      <Name>State and local income tax refunds included in federal AGI</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioMilitaryPayDeduction">
+      <Name>Military pay and uniformed services retirement income deductions</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioDisabilityAndSurvivorBenefits">
+      <Name>Disability and survivor benefits</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohio529Contributions">
+      <Name>Ohio 529 and STABLE account contribution deductions</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioMedicalExpenseDeduction">
+      <Name>Unreimbursed medical expense deduction, from the worksheet</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioOtherDeductions">
+      <Name>Other deductions from the Ohio Schedule of Adjustments</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioRetirementIncome">
+      <Name>Retirement income that counts for the retirement income credit</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioOtherNonrefundableCredits">
+      <Name>Other nonrefundable credits, computed by the preparer</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioResidentCredit">
+      <Name>Resident credit for tax paid to another state, computed by the preparer</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioInterestPenalty">
+      <Name>Interest penalty on underpaid estimated tax (IT/SD 2210)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioUseTax">
+      <Name>Unpaid use tax</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioTaxWithheld">
+      <Name>Ohio income tax withheld, from the Schedule of Ohio Withholding</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioEstimatedPayments">
+      <Name>Ohio estimated and extension payments and credit carried forward</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioRefundableCredits">
+      <Name>Refundable credits, computed by the preparer</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioSchoolDistrictTaxWithheld">
+      <Name>School district income tax withheld</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioSchoolDistrictEstimatedPayments">
+      <Name>School district estimated and extension payments and carryforward</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioSpousesEachHaveQualifyingIncome">
+      <Name>Each spouse has at least $500 of qualifying income (joint filing credit)</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioSchoolDistrictNumber">
+      <Name>School district number where the filer lived all year</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>[0-9]{4}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioSchoolDistrictHasIncomeTax">
+      <Name>The school district has an income tax</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioSchoolDistrictRatePercent">
+      <Name>School district income tax rate, in percent (1.25 means 1.25%)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioSchoolDistrictUsesEarnedIncomeBase">
+      <Name>The district taxes earned income only</Name>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/ohioBusinessIncome">
+      <Name>Ohio business income (Schedule of Business Income)</Name>
+      <Derived>
+        <Dependency path="/businessIncome" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioBusinessIncomeDeduction">
+      <Name>Business income deduction</Name>
+      <Description>The first $250,000 of business income ($125,000 married filing separately).</Description>
+      <Derived>
+        <LesserOf>
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Dependency path="/ohioBusinessIncome" />
+          </GreaterOf>
+          <Switch>
+            <Case>
+              <When>
+                <Dependency path="/isFilingStatusMFS" />
+              </When>
+              <Then>
+                <Dollar>125000</Dollar>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>250000</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioAdditions">
+      <Name>Total additions (IT 1040 line 2a)</Name>
+      <Derived>
+        <Round>
+          <Add>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioNonOhioMunicipalInterest" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioNonOhioMunicipalInterest" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioOtherAdditions" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioOtherAdditions" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioDeductions">
+      <Name>Total deductions (IT 1040 line 2b)</Name>
+      <Description>Taxable Social Security benefits and the business income deduction are taken automatically.</Description>
+      <Derived>
+        <Round>
+          <Add>
+            <Dependency path="/ohioBusinessIncomeDeduction" />
+            <Dependency path="/taxableSocialSecurityBenefits" />
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioFederalObligationInterest" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioFederalObligationInterest" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioTaxableStateRefunds" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioTaxableStateRefunds" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioMilitaryPayDeduction" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioMilitaryPayDeduction" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioDisabilityAndSurvivorBenefits" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioDisabilityAndSurvivorBenefits" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohio529Contributions" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohio529Contributions" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioMedicalExpenseDeduction" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioMedicalExpenseDeduction" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioOtherDeductions" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioOtherDeductions" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioAgi">
+      <Name>Ohio adjusted gross income (line 3)</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Add>
+              <Dependency path="/agi" />
+              <Dependency path="/ohioAdditions" />
+            </Add>
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/ohioDeductions" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioMagi">
+      <Name>Modified adjusted gross income</Name>
+      <Description>Ohio AGI plus the business income deduction.</Description>
+      <Derived>
+        <Add>
+          <Dependency path="/ohioAgi" />
+          <Dependency path="/ohioBusinessIncomeDeduction" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioExemptionCount">
+      <Name>Number of exemptions</Name>
+      <Description>The filer, the spouse on a joint return, and each dependent; none for a filer who can be claimed by someone else.</Description>
+      <Derived>
+        <Add>
+          <Switch>
+            <Case>
+              <When>
+                <Dependency path="/treatFilersAsDependents" />
+              </When>
+              <Then>
+                <Int>0</Int>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <Dependency path="/isFilingStatusMFJ" />
+              </When>
+              <Then>
+                <Int>2</Int>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Int>1</Int>
+              </Then>
+            </Case>
+          </Switch>
+          <Dependency path="/claimedDependentsCount" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioExemptionAmountEach">
+      <Name>Exemption amount per person</Name>
+      <Description>2026 draft booklet: $2,400 to $40,000 of MAGI, $2,150 to $80,000, $1,900 below $500,000, then nothing.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Dependency path="/ohioMagi" />
+                </Left>
+                <Right>
+                  <Dollar>40000</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>2400</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Dependency path="/ohioMagi" />
+                </Left>
+                <Right>
+                  <Dollar>80000</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>2150</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThan>
+                <Left>
+                  <Dependency path="/ohioMagi" />
+                </Left>
+                <Right>
+                  <Dollar>500000</Dollar>
+                </Right>
+              </LessThan>
+            </When>
+            <Then>
+              <Dollar>1900</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioExemptions">
+      <Name>Exemption amount (line 4)</Name>
+      <Derived>
+        <Multiply>
+          <Dependency path="/ohioExemptionCount" />
+          <Dependency path="/ohioExemptionAmountEach" />
+        </Multiply>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioIncomeTaxBase">
+      <Name>Ohio income tax base (line 5)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/ohioAgi" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/ohioExemptions" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTaxableBusinessIncome">
+      <Name>Taxable business income (line 6)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/ohioBusinessIncome" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/ohioBusinessIncomeDeduction" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTaxableNonbusinessIncome">
+      <Name>Taxable nonbusiness income (line 7)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/ohioIncomeTaxBase" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/ohioTaxableBusinessIncome" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioNonbusinessTax">
+      <Name>Nonbusiness income tax (line 8a)</Name>
+      <Description>2026 draft booklet: nothing to $26,050, then $332 plus 2.75 percent of the excess.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Dependency path="/ohioTaxableNonbusinessIncome" />
+                </Left>
+                <Right>
+                  <Dollar>26050</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Round>
+                <Add>
+                  <Dollar>332</Dollar>
+                  <Multiply>
+                    <Rational>275/10000</Rational>
+                    <Subtract>
+                      <Minuend>
+                        <Dependency path="/ohioTaxableNonbusinessIncome" />
+                      </Minuend>
+                      <Subtrahends>
+                        <Dollar>26050</Dollar>
+                      </Subtrahends>
+                    </Subtract>
+                  </Multiply>
+                </Add>
+              </Round>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioBusinessTax">
+      <Name>Business income tax, 3 percent (line 8b)</Name>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>3/100</Rational>
+            <Dependency path="/ohioTaxableBusinessIncome" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTaxBeforeCredits">
+      <Name>Income tax before credits (line 8c)</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/ohioNonbusinessTax" />
+          <Dependency path="/ohioBusinessTax" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioMagiLessExemptions">
+      <Name>MAGI less exemptions</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/ohioMagi" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/ohioExemptions" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioRetirementIncomeCredit">
+      <Name>Retirement income credit</Name>
+      <Description>R.C. 5747.055(B). One credit per return.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency path="/ohioMagiLessExemptions" />
+                </Left>
+                <Right>
+                  <Dollar>100000</Dollar>
+                </Right>
+              </GreaterThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Switch>
+                    <Case>
+                      <When>
+                        <IsComplete>
+                          <Dependency path="/ohioRetirementIncome" />
+                        </IsComplete>
+                      </When>
+                      <Then>
+                        <Dependency path="/ohioRetirementIncome" />
+                      </Then>
+                    </Case>
+                    <Case>
+                      <When>
+                        <True />
+                      </When>
+                      <Then>
+                        <Dollar>0</Dollar>
+                      </Then>
+                    </Case>
+                  </Switch>
+                </Left>
+                <Right>
+                  <Dollar>500</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Switch>
+                    <Case>
+                      <When>
+                        <IsComplete>
+                          <Dependency path="/ohioRetirementIncome" />
+                        </IsComplete>
+                      </When>
+                      <Then>
+                        <Dependency path="/ohioRetirementIncome" />
+                      </Then>
+                    </Case>
+                    <Case>
+                      <When>
+                        <True />
+                      </When>
+                      <Then>
+                        <Dollar>0</Dollar>
+                      </Then>
+                    </Case>
+                  </Switch>
+                </Left>
+                <Right>
+                  <Dollar>1500</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>25</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Switch>
+                    <Case>
+                      <When>
+                        <IsComplete>
+                          <Dependency path="/ohioRetirementIncome" />
+                        </IsComplete>
+                      </When>
+                      <Then>
+                        <Dependency path="/ohioRetirementIncome" />
+                      </Then>
+                    </Case>
+                    <Case>
+                      <When>
+                        <True />
+                      </When>
+                      <Then>
+                        <Dollar>0</Dollar>
+                      </Then>
+                    </Case>
+                  </Switch>
+                </Left>
+                <Right>
+                  <Dollar>3000</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>50</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Switch>
+                    <Case>
+                      <When>
+                        <IsComplete>
+                          <Dependency path="/ohioRetirementIncome" />
+                        </IsComplete>
+                      </When>
+                      <Then>
+                        <Dependency path="/ohioRetirementIncome" />
+                      </Then>
+                    </Case>
+                    <Case>
+                      <When>
+                        <True />
+                      </When>
+                      <Then>
+                        <Dollar>0</Dollar>
+                      </Then>
+                    </Case>
+                  </Switch>
+                </Left>
+                <Right>
+                  <Dollar>5000</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>80</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left>
+                  <Switch>
+                    <Case>
+                      <When>
+                        <IsComplete>
+                          <Dependency path="/ohioRetirementIncome" />
+                        </IsComplete>
+                      </When>
+                      <Then>
+                        <Dependency path="/ohioRetirementIncome" />
+                      </Then>
+                    </Case>
+                    <Case>
+                      <When>
+                        <True />
+                      </When>
+                      <Then>
+                        <Dollar>0</Dollar>
+                      </Then>
+                    </Case>
+                  </Switch>
+                </Left>
+                <Right>
+                  <Dollar>8000</Dollar>
+                </Right>
+              </LessThanOrEqual>
+            </When>
+            <Then>
+              <Dollar>130</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>200</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioHasSenior">
+      <Name>The filer, or either spouse on a joint return, is 65 or older</Name>
+      <Derived>
+        <Any>
+          <Dependency path="/primaryFiler/age65OrOlder" />
+          <All>
+            <Dependency path="/isFilingStatusMFJ" />
+            <Dependency path="/secondaryFiler/age65OrOlder" />
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioSeniorCitizenCredit">
+      <Name>Senior citizen credit</Name>
+      <Description>R.C. 5747.055(F). $50 per return.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ohioHasSenior" />
+                <LessThan>
+                  <Left>
+                    <Dependency path="/ohioMagiLessExemptions" />
+                  </Left>
+                  <Right>
+                    <Dollar>100000</Dollar>
+                  </Right>
+                </LessThan>
+              </All>
+            </When>
+            <Then>
+              <Dollar>50</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioChildCareCredit">
+      <Name>Child care and dependent care credit</Name>
+      <Description>R.C. 5747.054: the federal credit before its tax limit when MAGI is under $20,000; 25 percent of the federal credit under $40,000.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <All>
+                  <IsComplete>
+                    <Dependency path="/cdccHasQualifyingExpenses" />
+                  </IsComplete>
+                  <Dependency path="/cdccHasQualifyingExpenses" />
+                </All>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThan>
+                <Left>
+                  <Dependency path="/ohioMagi" />
+                </Left>
+                <Right>
+                  <Dollar>20000</Dollar>
+                </Right>
+              </LessThan>
+            </When>
+            <Then>
+              <Round>
+                <Dependency path="/cdccTotalEligibleCDCCAmount" />
+              </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThan>
+                <Left>
+                  <Dependency path="/ohioMagi" />
+                </Left>
+                <Right>
+                  <Dollar>40000</Dollar>
+                </Right>
+              </LessThan>
+            </When>
+            <Then>
+              <Round>
+                <Multiply>
+                  <Rational>25/100</Rational>
+                  <Dependency path="/cdccTotalCredit" />
+                </Multiply>
+              </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioExemptionCredit">
+      <Name>Exemption credit</Name>
+      <Description>$20 per exemption when MAGI less exemptions is under $30,000.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThan>
+                <Left>
+                  <Dependency path="/ohioMagiLessExemptions" />
+                </Left>
+                <Right>
+                  <Dollar>30000</Dollar>
+                </Right>
+              </LessThan>
+            </When>
+            <Then>
+              <Multiply>
+                <Dependency path="/ohioExemptionCount" />
+                <Dollar>20</Dollar>
+              </Multiply>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioFirstCredits">
+      <Name>Credits against line 1, limited to the tax</Name>
+      <Derived>
+        <LesserOf>
+          <Dependency path="/ohioTaxBeforeCredits" />
+          <Add>
+            <Dependency path="/ohioRetirementIncomeCredit" />
+            <Dependency path="/ohioSeniorCitizenCredit" />
+            <Dependency path="/ohioChildCareCredit" />
+            <Dependency path="/ohioExemptionCredit" />
+          </Add>
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTaxLessFirstCredits">
+      <Name>Tax less the first group of credits</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/ohioTaxBeforeCredits" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/ohioFirstCredits" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioQualifiesForJointFilingCredit">
+      <Name>Joint return, each spouse with qualifying income, MAGI under $500,000</Name>
+      <Derived>
+        <All>
+          <Dependency path="/isFilingStatusMFJ" />
+          <LessThan>
+            <Left>
+              <Dependency path="/ohioMagi" />
+            </Left>
+            <Right>
+              <Dollar>500000</Dollar>
+            </Right>
+          </LessThan>
+          <Any>
+            <All>
+              <IsComplete>
+                <Dependency path="/ohioSpousesEachHaveQualifyingIncome" />
+              </IsComplete>
+              <Dependency path="/ohioSpousesEachHaveQualifyingIncome" />
+            </All>
+            <All>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+                </Left>
+                <Right>
+                  <Dollar>500</Dollar>
+                </Right>
+              </GreaterThanOrEqual>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+                </Left>
+                <Right>
+                  <Dollar>500</Dollar>
+                </Right>
+              </GreaterThanOrEqual>
+            </All>
+          </Any>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioJointFilingCredit">
+      <Name>Joint filing credit</Name>
+      <Description>R.C. 5747.05: 20, 15, 10 or 5 percent of the tax after the first credits, at most $650.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/ohioQualifiesForJointFilingCredit" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <LesserOf>
+                <Dollar>650</Dollar>
+                <Round>
+                  <Multiply>
+                    <Dependency path="/ohioTaxLessFirstCredits" />
+                    <Switch>
+                      <Case>
+                        <When>
+                          <LessThanOrEqual>
+                            <Left>
+                              <Dependency path="/ohioMagiLessExemptions" />
+                            </Left>
+                            <Right>
+                              <Dollar>25000</Dollar>
+                            </Right>
+                          </LessThanOrEqual>
+                        </When>
+                        <Then>
+                          <Rational>20/100</Rational>
+                        </Then>
+                      </Case>
+                      <Case>
+                        <When>
+                          <LessThanOrEqual>
+                            <Left>
+                              <Dependency path="/ohioMagiLessExemptions" />
+                            </Left>
+                            <Right>
+                              <Dollar>50000</Dollar>
+                            </Right>
+                          </LessThanOrEqual>
+                        </When>
+                        <Then>
+                          <Rational>15/100</Rational>
+                        </Then>
+                      </Case>
+                      <Case>
+                        <When>
+                          <LessThanOrEqual>
+                            <Left>
+                              <Dependency path="/ohioMagiLessExemptions" />
+                            </Left>
+                            <Right>
+                              <Dollar>75000</Dollar>
+                            </Right>
+                          </LessThanOrEqual>
+                        </When>
+                        <Then>
+                          <Rational>10/100</Rational>
+                        </Then>
+                      </Case>
+                      <Case>
+                        <When>
+                          <True />
+                        </When>
+                        <Then>
+                          <Rational>5/100</Rational>
+                        </Then>
+                      </Case>
+                    </Switch>
+                  </Multiply>
+                </Round>
+              </LesserOf>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioEarnedIncomeCredit">
+      <Name>Ohio earned income credit, 30 percent of the federal credit</Name>
+      <Description>R.C. 5747.71. Not refundable.</Description>
+      <Derived>
+        <Round>
+          <Multiply>
+            <Rational>30/100</Rational>
+            <Dependency path="/earnedIncomeCredit" />
+          </Multiply>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioSecondCredits">
+      <Name>Credits against the remaining tax, limited to it</Name>
+      <Derived>
+        <LesserOf>
+          <Dependency path="/ohioTaxLessFirstCredits" />
+          <Add>
+            <Dependency path="/ohioJointFilingCredit" />
+            <Dependency path="/ohioEarnedIncomeCredit" />
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioOtherNonrefundableCredits" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioOtherNonrefundableCredits" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioResidentCredit" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioResidentCredit" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Add>
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioNonrefundableCredits">
+      <Name>Total nonrefundable credits (line 9)</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/ohioFirstCredits" />
+          <Dependency path="/ohioSecondCredits" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTaxAfterCredits">
+      <Name>Tax after nonrefundable credits (line 10)</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/ohioTaxBeforeCredits" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/ohioNonrefundableCredits" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTotalTax">
+      <Name>Total Ohio tax liability (line 13)</Name>
+      <Derived>
+        <Round>
+          <Add>
+            <Dependency path="/ohioTaxAfterCredits" />
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioInterestPenalty" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioInterestPenalty" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioUseTax" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioUseTax" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTotalPayments">
+      <Name>Total Ohio payments (line 17)</Name>
+      <Derived>
+        <Round>
+          <Add>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioTaxWithheld" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioTaxWithheld" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioEstimatedPayments" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioEstimatedPayments" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioRefundableCredits" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioRefundableCredits" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioTaxDue">
+      <Name>Ohio tax due (line 20)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/ohioTotalTax" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/ohioTotalPayments" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioOverpayment">
+      <Name>Ohio overpayment (line 23)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/ohioTotalPayments" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/ohioTotalTax" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ohioSchoolDistrictTaxApplies">
+      <Name>The filer owes a school district return</Name>
+      <Derived>
+        <All>
+          <IsComplete>
+            <Dependency path="/ohioSchoolDistrictHasIncomeTax" />
+          </IsComplete>
+          <Dependency path="/ohioSchoolDistrictHasIncomeTax" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100ModifiedAgi">
+      <Name>SD 100 line 3: modified AGI, not below zero</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Dependency path="/ohioMagi" />
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100TraditionalBase">
+      <Name>SD 100 line 5: modified AGI less exemptions</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/sd100ModifiedAgi" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/ohioExemptions" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100EarnedIncome">
+      <Name>SD 100 line 31: wages plus net earnings from self-employment</Name>
+      <Description>R.C. 5748.01(E)(2). A self-employment loss does not reduce wages.</Description>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Add>
+            <Dependency path="/employerIncomeSubtotal" />
+            <GreaterOf>
+              <Dollar>0</Dollar>
+              <Add>
+                <Dependency path="/primaryFilerNetEarningsFromSelfEmployment" />
+                <Switch>
+                  <Case>
+                    <When>
+                      <Dependency path="/isFilingStatusMFJ" />
+                    </When>
+                    <Then>
+                      <Dependency path="/secondaryFilerNetEarningsFromSelfEmployment" />
+                    </Then>
+                  </Case>
+                  <Case>
+                    <When>
+                      <True />
+                    </When>
+                    <Then>
+                      <Dollar>0</Dollar>
+                    </Then>
+                  </Case>
+                </Switch>
+              </Add>
+            </GreaterOf>
+          </Add>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100EarnedIncomeBase">
+      <Name>SD 100 line 33: lesser of earned income or modified AGI</Name>
+      <Derived>
+        <LesserOf>
+          <Dependency path="/sd100EarnedIncome" />
+          <Dependency path="/sd100ModifiedAgi" />
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100TaxBase">
+      <Name>Income taxed by the district</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/ohioSchoolDistrictTaxApplies" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="/ohioSchoolDistrictUsesEarnedIncomeBase" />
+                </IsComplete>
+                <Dependency path="/ohioSchoolDistrictUsesEarnedIncomeBase" />
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/sd100EarnedIncomeBase" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dependency path="/sd100TraditionalBase" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100TaxBeforeCredit">
+      <Name>District tax (line 25 or 35)</Name>
+      <Derived>
+        <Round>
+          <Divide>
+            <Dividend>
+              <Multiply>
+                <Dependency path="/sd100TaxBase" />
+                <Switch>
+                  <Case>
+                    <When>
+                      <IsComplete>
+                        <Dependency path="/ohioSchoolDistrictRatePercent" />
+                      </IsComplete>
+                    </When>
+                    <Then>
+                      <Dependency path="/ohioSchoolDistrictRatePercent" />
+                    </Then>
+                  </Case>
+                  <Case>
+                    <When>
+                      <True />
+                    </When>
+                    <Then>
+                      <Dollar>0</Dollar>
+                    </Then>
+                  </Case>
+                </Switch>
+              </Multiply>
+            </Dividend>
+            <Divisors>
+              <Int>100</Int>
+            </Divisors>
+          </Divide>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100SeniorCitizenCredit">
+      <Name>Senior citizen credit (line 26 or 36)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/ohioHasSenior" />
+            </When>
+            <Then>
+              <LesserOf>
+                <Dollar>50</Dollar>
+                <Dependency path="/sd100TaxBeforeCredit" />
+              </LesserOf>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100Tax">
+      <Name>School district tax after credits (line 8)</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/sd100TaxBeforeCredit" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/sd100SeniorCitizenCredit" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100TotalPayments">
+      <Name>School district payments (line 13)</Name>
+      <Derived>
+        <Round>
+          <Add>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioSchoolDistrictTaxWithheld" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioSchoolDistrictTaxWithheld" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When>
+                  <IsComplete>
+                    <Dependency path="/ohioSchoolDistrictEstimatedPayments" />
+                  </IsComplete>
+                </When>
+                <Then>
+                  <Dependency path="/ohioSchoolDistrictEstimatedPayments" />
+                </Then>
+              </Case>
+              <Case>
+                <When>
+                  <True />
+                </When>
+                <Then>
+                  <Dollar>0</Dollar>
+                </Then>
+              </Case>
+            </Switch>
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100TaxDue">
+      <Name>School district tax due (line 16)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/sd100Tax" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/sd100TotalPayments" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/sd100Overpayment">
+      <Name>School district overpayment (line 19)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/sd100TotalPayments" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/sd100Tax" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+  </Facts>
+</FactDictionaryModule>

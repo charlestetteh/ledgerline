@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% block bodyclass %}centered{% endblock %}
 {% block body %}
-<main class="narrow">
+<main class="narrow card">
   {% if exists %}
-  <h1>Unlock client file</h1>
-  <p class="muted">{{ path }}</p>
+  <h1>Unlock the client file</h1>
+  <p class="muted small path">{{ path }}</p>
   {% else %}
   <h1>Create the client file</h1>
   <p>Client returns are kept in one encrypted file at <code>{{ path }}</code>. Choose a passphrase of at least
@@ -14,7 +15,8 @@
     <label>Passphrase <input type="password" name="passphrase" autocomplete="off" autofocus required></label>
     {% if not exists %}<label>Passphrase again <input type="password" name="confirm" autocomplete="off" required></label>{% endif %}
     <p class="error" id="unlock-error" role="alert"></p>
-    <button type="submit">{{ 'Unlock' if exists else 'Create and unlock' }}</button>
+    <button type="submit" class="wide">{{ 'Unlock' if exists else 'Create and unlock' }}</button>
   </form>
+  <p class="muted small">Stored only on this computer. The file locks itself after 15 minutes without use.</p>
 </main>
 {% endblock %}

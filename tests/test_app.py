@@ -200,7 +200,7 @@ def test_a_simple_return_computes_and_survives_a_relock(client):
     home = client.get("/")["text"]
     assert "Sample, Testa" in home
     page = client.get(f"/r/{rid}/w2")["text"]
-    assert 'value="52000.00"' in page and "Acme Test Co" in page
+    assert 'value="52,000.00"' in page and "Acme Test Co" in page
     assert "$1,137" in page
 
 
@@ -352,3 +352,23 @@ def test_1099_forms_are_entered_one_by_one_and_assigned_to_a_business(client):
     # Removing the business must not leave the 1099-NEC silently counted nowhere.
     assert client.post(f"/api/r/{rid}/remove", {"collection": "/businesses", "id": b})["json"]["ok"]
     assert f"/form1099Necs/#{n}/business" not in graph._values
+
+
+def test_menu_is_grouped_and_the_bottom_line_comes_first(client):
+    client.unlock()
+    rid = simple_return(client)
+    page = client.get(f"/r/{rid}/w2")["text"]
+    for group in ("Review", "Client", "Income", "Deductions and credits", "State", "Finish"):
+        assert f'<span class="grouptitle">{group}</span>' in page
+    assert "Federal result" in page and "Needs answers" in page      # said in words, not by colour alone
+    assert page.index('class="headline"') < page.index("<h2>Results</h2>")
+    assert 'data-action="density"' in page
+
+
+def test_entries_for_an_item_that_is_gone_are_refused(client):
+    client.unlock()
+    rid = new_return(client)
+    answer = put(client, rid, "/formW2s/#not-there/employerName", "Acme Test Co")
+    assert answer["ok"] is False and "no longer exists" in answer["error"]
+    added = client.post(f"/api/r/{rid}/add", {"collection": "/formW2s"})["json"]
+    assert put(client, rid, f"/formW2s/#{added['id']}/employerName", "Acme Test Co")["ok"]

@@ -1,15 +1,18 @@
 {% extends "base.html" %}
 {% block title %}{{ label }} - Ledgerline{% endblock %}
-{% block bar %}<span class="client" id="client-label">{{ label }}</span>{% endblock %}
+{% block bar %}<span class="crumb"><a href="/">Returns</a><span aria-hidden="true">/</span><span class="client" id="client-label">{{ label }}</span></span>{% endblock %}
 
 {% macro control(f) %}
 <div class="field{% if f.needed %} needed{% endif %}" data-path="{{ f.path }}" data-kind="{{ f.kind }}">
-  <label class="name" {% if f.hint %}title="{{ f.hint }}"{% endif %}>{{ f.label }}{% if f.needed %} <span class="tag">needed</span>{% endif %}</label>
+  <label class="name">{{ f.label }}{% if f.needed %} <span class="tag">Needed</span>{% endif %}
+    {% if f.hint %}<span class="hint">{{ f.hint }}</span>{% endif %}</label>
   <div class="input">
   {% if f.kind == 'Boolean' %}
-    <label class="choice"><input type="radio" name="{{ f.path }}" value="true" {% if f.value is sameas true %}checked{% endif %}> Yes</label>
-    <label class="choice"><input type="radio" name="{{ f.path }}" value="false" {% if f.value is sameas false %}checked{% endif %}> No</label>
-    <button type="button" class="quiet clear" data-action="clear" title="Remove this answer">Clear</button>
+    <span class="seg" role="radiogroup" aria-label="{{ f.label }}">
+    <label class="choice"><input type="radio" name="{{ f.path }}" value="true" {% if f.value is sameas true %}checked{% endif %}><span>Yes</span></label>
+    <label class="choice"><input type="radio" name="{{ f.path }}" value="false" {% if f.value is sameas false %}checked{% endif %}><span>No</span></label>
+    </span>
+    <button type="button" class="link clear" data-action="clear" title="Remove this answer">Clear</button>
   {% elif f.kind in ('Enum', 'CollectionItem') %}
     <select>
       <option value=""></option>
@@ -38,7 +41,7 @@
   {% elif f.kind == 'Day' %}
     <input type="date" value="{{ f.value or '' }}">
   {% elif f.kind == 'Dollar' %}
-    <input class="money" inputmode="decimal" value="{{ f.value or '' }}" placeholder="0.00">
+    <span class="money-wrap"><span class="unit" aria-hidden="true">$</span><input class="money" inputmode="decimal" value="{{ f.value or '' }}" placeholder="0.00" aria-label="{{ f.label }}"></span>
   {% else %}
     <input value="{{ f.value if f.value is not none else '' }}"
       {% if f.kind == 'TIN' %}placeholder="000-00-0000"{% elif f.kind == 'EIN' %}placeholder="00-0000000"{% elif f.kind == 'PhoneNumber' %}placeholder="614-555-0100"{% endif %}>
@@ -50,16 +53,24 @@
 
 {% block body %}
 <div class="workspace" data-rid="{{ rid }}">
-  <nav class="sections">
-    <a href="/r/{{ rid }}/needed" class="{{ 'on' if current == 'needed' }}">Questions still needed</a>
-    <a href="/r/{{ rid }}/forms" class="{{ 'on' if current == 'forms' }}">Forms, line by line</a>
-    {% for s in sections %}<a href="/r/{{ rid }}/{{ s.key }}" class="{{ 'on' if current == s.key }}">{{ s.title }}</a>{% endfor %}
-    <button class="quiet danger" data-action="delete-return">Delete this return</button>
+  <nav class="sections" aria-label="Sections of this return">
+    <div class="navgroup">
+      <span class="grouptitle">Review</span>
+      <a href="/r/{{ rid }}/needed" class="{{ 'on' if current == 'needed' }}"><span>Questions still needed</span>{% if summary.needed %}<span class="count wait" title="Answers the return is waiting on">{{ summary.needed }}</span>{% endif %}</a>
+      <a href="/r/{{ rid }}/forms" class="{{ 'on' if current in ('forms', 'explain') }}"><span>Forms, line by line</span></a>
+    </div>
+    {% for g in nav %}
+    <div class="navgroup">
+      <span class="grouptitle">{{ g.title }}</span>
+      {% for s in g.rows %}<a href="/r/{{ rid }}/{{ s.key }}" class="{{ 'on' if current == s.key }}"><span>{{ s.title }}</span>{% if s.waiting %}<span class="count wait" title="Answers this section is waiting on">{{ s.waiting }}</span>{% elif s.entered %}<span class="count" title="Items entered">{{ s.entered }}</span>{% endif %}</a>{% endfor %}
+    </div>
+    {% endfor %}
+    <button class="link danger" data-action="delete-return">Delete this return</button>
   </nav>
 
   <main>
   {% if explanation is not none %}
-    <p class="noprint"><a href="/r/{{ rid }}/forms">Back to the forms</a></p>
+    <p class="noprint back"><a href="/r/{{ rid }}/forms">Back to the forms</a></p>
     <h1>{{ explanation.name }}</h1>
     {% if explanation.description and explanation.description != explanation.name %}<p class="muted">{{ explanation.description }}</p>{% endif %}
     <p class="figure-line"><strong>{{ explanation.value }}</strong>
@@ -85,7 +96,7 @@
        the 2025 federal forms and the draft 2026 Ohio booklet; check them against the final 2026 forms.</p>
     <p class="printonly"><strong>{{ label }}</strong>, tax year {{ year }}. Worksheet printed {{ printed }}. Not for filing.</p>
     {% for form in form_view %}
-    <section class="form">
+    <section class="form card flush">
       <h2>{{ form.title }}</h2>
       {% if form.note %}<p class="muted small">{{ form.note }}</p>{% endif %}
       {% if form.lines %}
@@ -112,19 +123,19 @@
     <p class="note" id="field-note" hidden></p>
     {% for g in view.groups %}
       <section class="items">
-        <div class="row"><h2>{{ g.spec.label }}{{ '' if g.spec.fixed else 's' }}</h2>
-          {% if not g.spec.fixed %}<button data-action="add-item" data-collection="{{ g.spec.collection }}">Add {{ g.spec.label | sentence }}</button>{% endif %}</div>
-        {% if not g.members %}<p class="muted">None entered.</p>{% endif %}
+        <div class="row"><h2>{{ g.spec.heading or (g.spec.label ~ ('' if g.spec.fixed else 's')) }}</h2>
+          {% if not g.spec.fixed %}<button class="quiet" data-action="add-item" data-collection="{{ g.spec.collection }}">Add {{ g.spec.label | sentence }}</button>{% endif %}</div>
+        {% if not g.members %}<p class="muted none">None entered.</p>{% endif %}
         {% for item in g.members %}
         <fieldset class="item">
           <legend>{{ item.title }}</legend>
+          {% if not g.spec.fixed %}<button class="link danger remove" data-action="remove-item" data-collection="{{ g.spec.collection }}" data-id="{{ item.id }}">Remove</button>{% endif %}
           {% for f in item.first %}{{ control(f) }}{% endfor %}
           {% if item.more %}
           <details><summary>More entries ({{ item.more | length }})</summary>
             {% for f in item.more %}{{ control(f) }}{% endfor %}
           </details>
           {% endif %}
-          {% if not g.spec.fixed %}<button class="quiet danger" data-action="remove-item" data-collection="{{ g.spec.collection }}" data-id="{{ item.id }}">Remove</button>{% endif %}
         </fieldset>
         {% endfor %}
       </section>

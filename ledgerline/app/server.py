@@ -54,7 +54,7 @@ def show(value: Any, kind: str) -> Any:
     if value is None:
         return None
     if isinstance(value, Decimal):
-        return f"{value:.2f}"
+        return f"{value:,.2f}"
     if isinstance(value, Coll):
         return list(value.ids)
     if isinstance(value, Item):
@@ -143,7 +143,7 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
             return None
         kind = fact.writable_type
         f = {"path": path, "kind": kind, "label": label or field_label(path, fact),
-             "hint": fact.description if fact.description and fact.description != fact.name else "",
+             "hint": hint(fact, label),
              "value": show(graph._values.get(path), kind), "needed": path in needed, "options": []}
         if kind in ("Enum", "MultiEnum"):
             f["options"] = choices(graph, path)
@@ -152,6 +152,14 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
             members = graph._values.get(target)
             f["options"] = [(i, item_title(graph, target, i)) for i in (members.ids if isinstance(members, Coll) else ())]
         return f
+
+    def hint(fact, label: str | None) -> str:
+        """Help shown under a field while it has the cursor. Direct File's descriptions are often
+        notes to its own developers, so only short, plain ones are passed on."""
+        text = " ".join((fact.description or "").split())
+        if not text or text == fact.name or len(text) > 200 or re.search(r"TODO|OUT OF SCOPE|N\.B\.|/[a-z]\w+|\bTP\b", text):
+            return ""
+        return text
 
     def field_label(path: str, fact) -> str:
         abstract = entry.abstract(path)
@@ -202,7 +210,40 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         if isinstance(members, Coll) and members.ids:
             problems.append("A Form 1095-A is entered. The premium tax credit follows the IRS draft 2026 Form 8962 "
                             "instructions; check the result against the final form before filing.")
-        return {"rows": rows, "problems": problems, "needed": len(needed)}
+        return {"rows": rows, "problems": problems, "needed": len(needed), "headline": headline(graph)}
+
+    def headline(graph: Graph) -> list[dict]:
+        """The bottom line first: what comes back or is owed, per return."""
+        out = []
+        for name, refund, owed in (("Federal", "/overpayment", "/balanceDue"),
+                                   ("Ohio", "/ohioOverpayment", "/ohioTaxDue")):
+            r, o = graph.result(refund), graph.result(owed)
+            if not (r.complete and r.has_value and o.complete and o.has_value):
+                out.append({"name": name, "state": "pending", "amount": None, "fact": refund})
+            elif o.value > 0:
+                out.append({"name": name, "state": "owed", "amount": f"{o.value:,.0f}", "fact": owed})
+            else:
+                out.append({"name": name, "state": "refund", "amount": f"{r.value:,.0f}", "fact": refund})
+        return out
+
+    def navigation(graph: Graph, needed: list[str]) -> list[dict]:
+        """The sections in groups, each with how many items it holds and how many answers it waits on."""
+        groups = []
+        for title, keys in screens.NAV:
+            rows = []
+            for key in keys:
+                section = screens.BY_KEY[key]
+                collections = [i.collection for i in section.items if not i.fixed]
+                entered = sum(len(v.ids) for v in (graph._values.get(c) for c in collections) if isinstance(v, Coll))
+                waiting = 0
+                for p in needed:
+                    fact = st.dictionary.facts.get(entry.abstract(p))
+                    if p in section.top or any(p.startswith(i.collection + "/#") for i in section.items) \
+                            or (fact is not None and "/#" not in p and fact.module in section.modules):
+                        waiting += 1
+                rows.append({"key": key, "title": section.title, "entered": entered, "waiting": waiting})
+            groups.append({"title": title, "rows": rows})
+        return groups
 
     def section_view(graph: Graph, section: screens.Section, needed: set[str]) -> dict:
         top = [f for f in (field(graph, p, needed) for p in section.top) if f]
@@ -255,7 +296,7 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
             return RedirectResponse("/", 303)
         needed = needed_paths(graph)
         ctx = dict(rid=rid, label=record.get("label") or "New return", sections=screens.SECTIONS, current=key,
-                   summary=summary(graph, needed))
+                   summary=summary(graph, needed), nav=navigation(graph, needed))
         if key == "explain":
             try:
                 found = explain(graph, request.query_params.get("fact", ""))
@@ -376,10 +417,13 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         collection = str((await request.json()).get("collection", ""))
         spec = next((i for s in screens.SECTIONS for i in s.items if i.collection == collection), None)
         members = graph._values.get(collection)
-        if spec is None or spec.fixed or not isinstance(members, Coll):
+        if spec is None or spec.fixed:
             return JSONResponse({"ok": False, "error": "Items cannot be added here."})
-        graph.set(collection, list(members.ids) + [str(uuid.uuid4())])
-        return _after_change(rid, graph)
+        ids = list(members.ids) if isinstance(members, Coll) else []  # a return begun before this list existed
+        new_id = str(uuid.uuid4())
+        graph.set(collection, ids + [new_id])
+        st.save(rid)
+        return JSONResponse({"ok": True, "id": new_id})
 
     async def api_remove(request: Request) -> Response:
         rid = request.path_params["rid"]

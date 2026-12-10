@@ -65,6 +65,7 @@
       document.querySelectorAll('.field[data-kind="Enum"]'), function (f) { return f.dataset.path; });
     post("/api/r/" + rid + "/set", { path: field.dataset.path, value: value, enums: enums }).then(function (data) {
       field.classList.toggle("saved", !!data.ok);
+      field.classList.toggle("invalid", !data.ok);
       error.textContent = data.ok ? "" : data.error;
       if (data.ok) {
         document.getElementById("summary").innerHTML = data.summary;
@@ -98,12 +99,51 @@
     save(field, read(field));
   });
 
+  // ---- Enter moves to the next entry, the way a ten-key operator expects
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !e.target.matches(".field input:not([type=radio]):not([type=checkbox])")) { return; }
+    e.preventDefault();
+    var all = Array.prototype.filter.call(
+      document.querySelectorAll(".field input, .field select"),
+      function (el) { return el.offsetParent !== null && (el.type !== "radio" || el.checked || !el.form); });
+    var next = all[all.indexOf(e.target) + 1];
+    e.target.blur();
+    if (next) { next.focus(); if (next.select) { next.select(); } }
+  });
+
+  // ---- roomy or compact rows, remembered on this computer
+  var densityButton = document.querySelector('[data-action="density"]');
+  function applyDensity(compact) {
+    document.body.classList.toggle("compact", compact);
+    if (densityButton) { densityButton.textContent = compact ? "Roomy" : "Compact"; }
+  }
+  var stored = null;
+  try { stored = window.localStorage.getItem("ledgerline-density"); } catch (err) { stored = null; }
+  applyDensity(stored === "compact");
+
+  // ---- find a client in the list of returns
+  var filter = document.getElementById("filter");
+  if (filter) {
+    filter.addEventListener("input", function () {
+      var q = filter.value.trim().toLowerCase(), shown = 0;
+      document.querySelectorAll("#returns tbody tr").forEach(function (row) {
+        var hit = row.cells[0].textContent.toLowerCase().indexOf(q) !== -1;
+        row.hidden = !hit; shown += hit ? 1 : 0;
+      });
+      document.getElementById("no-match").hidden = shown !== 0;
+    });
+  }
+
   // ---- buttons
   document.addEventListener("click", function (e) {
     var button = e.target.closest("[data-action]");
     if (!button) { return; }
     var action = button.dataset.action;
-    if (action === "print") {
+    if (action === "density") {
+      var compact = !document.body.classList.contains("compact");
+      applyDensity(compact);
+      try { window.localStorage.setItem("ledgerline-density", compact ? "compact" : "roomy"); } catch (err) { /* private mode */ }
+    } else if (action === "print") {
       window.print();
     } else if (action === "lock") {
       post("/api/lock").then(function () { window.location = "/unlock"; });

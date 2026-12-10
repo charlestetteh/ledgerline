@@ -1,12 +1,22 @@
+<div class="headline">
+{% for h in summary.headline %}
+  <a class="plain bottomline {{ h.state }}" href="/r/{{ rid }}/explain?fact={{ h.fact | urlencode }}" title="Where this comes from">
+    <span class="what">{{ h.name }} {{ 'refund' if h.state == 'refund' else ('amount owed' if h.state == 'owed' else 'result') }}</span>
+    <span class="amount">{% if h.amount is none %}<span class="pending">Needs answers</span>{% else %}${{ h.amount }}{% endif %}</span>
+  </a>
+{% endfor %}
+</div>
+<a class="needed-link {{ 'open' if summary.needed else 'clear' }}" href="/r/{{ rid }}/needed">{% if summary.needed %}{{ summary.needed }} question{{ '' if summary.needed == 1 else 's' }} still needed{% else %}No questions outstanding{% endif %}</a>
+{% if summary.problems %}
+<div class="stop">
+<h2>Do not file yet</h2>
+<ul class="problems">{% for p in summary.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
 <h2>Results</h2>
 <dl class="figures">
 {% for label, value, fact in summary.rows %}
   <dt><a class="plain" href="/r/{{ rid }}/explain?fact={{ fact | urlencode }}" title="Where this comes from">{{ label }}</a></dt><dd>{% if value is none %}<span class="muted">needs answers</span>{% else %}${{ value }}{% endif %}</dd>
 {% endfor %}
 </dl>
-<p><a class="needed-link" href="/r/{{ rid }}/needed">{% if summary.needed %}{{ summary.needed }} question{{ '' if summary.needed == 1 else 's' }} still needed{% else %}No questions outstanding{% endif %}</a></p>
-{% if summary.problems %}
-<h2>Do not file yet</h2>
-<ul class="problems">{% for p in summary.problems %}<li>{{ p }}</li>{% endfor %}</ul>
-{% endif %}
 <p class="muted small">Figures are computed, not filed. Nothing here has been sent to the IRS or Ohio.</p>

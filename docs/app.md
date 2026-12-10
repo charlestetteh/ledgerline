@@ -57,3 +57,18 @@ default because it is not synced. Back the file up to an encrypted drive.
 hand-computed figures, refused entries, add/remove, delete, and a check that no client text is
 readable in the file on disk. A browser walk-through (Chromium via Playwright) was run by hand on
 2026-12-09; it is not part of the automated suite.
+
+## Look and layout
+
+The interface follows what current finance and professional tax tools have in common:
+
+- The bottom line comes first: federal and Ohio refund or amount owed sit at the top of the results
+  panel on every screen, each a link to where the number comes from.
+- The menu is grouped in the order a return is worked (client, income, deductions and credits,
+  state, finish). Each section shows how many items it holds or how many answers it is waiting on.
+- Numbers are right-aligned in tabular figures with thousands separators; rules are hairlines.
+- Status is always said in words ("Needed", "Needs answers", "amount owed"), never by colour alone.
+- Keyboard first: Enter moves to the next entry, every control has a visible focus ring.
+- Compact and roomy row heights (the button in the top bar; remembered on this computer),
+  a dark theme that follows the system setting, and a layout that folds for narrow windows.
+- No outside fonts, scripts or images, so it works with the network off and nothing leaves the machine.

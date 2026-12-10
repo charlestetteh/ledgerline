@@ -7,12 +7,16 @@
 <title>{% block title %}Ledgerline{% endblock %}</title>
 <link rel="stylesheet" href="/static/app.css">
 </head>
-<body>
+<body class="{% block bodyclass %}{% endblock %}">
 <header class="bar">
-  <a class="brand" href="/">Ledgerline</a>
-  <span class="year">Tax year {{ year }}</span>
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Ledgerline</a>
   {% block bar %}{% endblock %}
-  {% if token %}<button class="quiet" data-action="lock">Lock</button>{% endif %}
+  <span class="spacer"></span>
+  <span class="year">Tax year {{ year }}</span>
+  {% if token %}
+  <button class="quiet" data-action="density" title="Switch between roomy and compact rows">Compact</button>
+  <button class="quiet" data-action="lock">Lock</button>
+  {% endif %}
 </header>
 {% block body %}{% endblock %}
 <script src="/static/app.js"></script>

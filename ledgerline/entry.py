@@ -195,10 +195,22 @@ def declared_options(dictionary: FactDictionary, path: str) -> list[str] | None:
 def enter(graph: Graph, path: str, raw: Any) -> Any:
     """Parse, check and store one value. Returns the stored value."""
     fact = definition(graph.dictionary, path)
+    _item_exists(graph, path)
     value = parse(fact, raw)
     check(graph, path, value)
     graph.set(path, value)
     return value
+
+
+def _item_exists(graph: Graph, path: str) -> None:
+    """An entry for a collection item is refused unless the item is in its collection, so a
+    stale screen cannot store facts that belong to nothing."""
+    parts = path.split("/")
+    for n, seg in enumerate(parts):
+        if seg.startswith("#"):
+            members = graph._values.get("/".join(parts[:n]))
+            if not isinstance(members, Coll) or seg[1:] not in members.ids:
+                raise EntryError("that item no longer exists; reload the page")
 
 
 def clear(graph: Graph, path: str) -> None:

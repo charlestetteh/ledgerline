@@ -1,21 +1,29 @@
 {% extends "base.html" %}
 {% block body %}
-<main class="narrow wide">
+<main class="page">
   <div class="row">
-    <h1>Returns</h1>
+    <div><h1>Returns</h1><p class="muted">{{ returns | length }} in this client file</p></div>
     <button data-action="new-return">New return</button>
   </div>
   {% if returns %}
-  <table class="list">
-    <thead><tr><th>Client</th><th>Year</th><th>Last changed</th></tr></thead>
+  <input class="search" id="filter" type="search" placeholder="Find a client by name" aria-label="Find a client by name" autofocus>
+  <div class="card flush">
+  <table class="list" id="returns">
+    <thead><tr><th>Client</th><th>Tax year</th><th>Last changed</th><th></th></tr></thead>
     <tbody>
     {% for r in returns %}
-      <tr><td><a href="/r/{{ r.id }}">{{ r.label }}</a></td><td>{{ r.year }}</td><td>{{ r.updated }}</td></tr>
+      <tr><td><a class="strong" href="/r/{{ r.id }}">{{ r.label }}</a></td><td class="num">{{ r.year }}</td><td class="muted">{{ r.updated }}</td>
+          <td class="go"><a href="/r/{{ r.id }}">Open</a></td></tr>
     {% endfor %}
     </tbody>
   </table>
+  </div>
+  <p class="muted" id="no-match" hidden>No client matches that name.</p>
   {% else %}
-  <p class="muted">No returns yet.</p>
+  <div class="card empty">
+    <h2>No returns yet</h2>
+    <p class="muted">Start one with New return. Everything you enter is saved as you go, encrypted on this computer.</p>
+  </div>
   {% endif %}
 </main>
 {% endblock %}

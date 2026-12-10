@@ -10,6 +10,7 @@ class Items:
     first: tuple[str, ...] = ()  # item fields shown up front, in order; the rest go under "More"
     fixed: bool = False        # items cannot be added or removed (the two filers)
     title: tuple[str, ...] = ()  # item fields used to name an item in lists
+    heading: str = ""          # heading over the list; the label with an "s" when empty
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,7 @@ SECTIONS = (
                                 "childRelationship", "residencyDuration", "tpClaims")),),
             modules=("familyAndHousehold", "ctcOdc", "eitc", "dependentsBenefitSplit")),
     Section("w2", "W-2 wages",
-            items=(Items("/formW2s", "W-2", title=("employerName",),
+            items=(Items("/formW2s", "W-2", heading="Forms W-2", title=("employerName",),
                          first=("filer", "employerName", "ein", "writableWages", "writableFederalWithholding",
                                 "writableOasdiWages", "writableOasdiWithholding", "writableMedicareWages",
                                 "writableMedicareWithholding", "writableOasdiTips", "writableDependentCareBenefits",
@@ -50,12 +51,12 @@ SECTIONS = (
             modules=("interest",)),
     Section("investments", "Dividends and sales of stock",
             top=("/shortTermCapitalLossCarryover", "/longTermCapitalLossCarryover"),
-            items=(Items("/form1099Divs", "1099-DIV", title=("payer",),
+            items=(Items("/form1099Divs", "1099-DIV", heading="Forms 1099-DIV", title=("payer",),
                          first=("filer", "payer", "payerTin", "writableOrdinaryDividends", "writableQualifiedDividends",
                                 "writableCapitalGainDistributions", "writableFederalWithholding",
                                 "writableSection199ADividends", "writableForeignTaxPaid",
                                 "writableExemptInterestDividends")),
-                   Items("/capitalSales", "Sale (1099-B)", title=("description",),
+                   Items("/capitalSales", "Sale (1099-B)", heading="Sales (Form 1099-B, Form 8949)", title=("description",),
                          first=("filer", "broker", "description", "dateAcquired", "dateSold", "term", "basisReporting",
                                 "writableProceeds", "writableCostBasis", "writableAdjustment",
                                 "writableFederalWithholding"))),
@@ -63,31 +64,31 @@ SECTIONS = (
             note="Enter each sale, or one row per Form 8949 category using the broker's totals. Collectibles, "
                  "section 1250 gain, the foreign tax credit and the net investment income tax are not computed."),
     Section("retirement", "Retirement and Social Security",
-            items=(Items("/form1099Rs", "1099-R", title=("payer",),
+            items=(Items("/form1099Rs", "1099-R", heading="Forms 1099-R", title=("payer",),
                          first=("filer", "payer", "payer/tin", "writableGrossDistribution", "writableTaxableAmount",
                                 "writableTaxableAmountNotDetermined", "writableTotalDistribution",
                                 "writableDistributionCode", "iraSepSimple", "writableFederalWithholding",
                                 "writableStateTaxWithheld")),
-                   Items("/socialSecurityReports", "SSA-1099 or RRB-1099",
+                   Items("/socialSecurityReports", "SSA-1099 or RRB-1099", heading="Forms SSA-1099 and RRB-1099",
                          first=("filer", "ssaNetBenefits", "rrbNetBenefits", "writableSsaFederalTaxWithheld",
                                 "writableRrbFederalTaxWithheld"))),
             modules=("form1099Rs", "socialSecurity", "elderlyAndDisabled")),
     Section("other-income", "Unemployment and other income",
-            items=(Items("/form1099Gs", "1099-G", title=("payer",),
+            items=(Items("/form1099Gs", "1099-G", heading="Forms 1099-G", title=("payer",),
                          first=("filer", "has1099", "payer", "payer/tin", "amount", "repaid", "writableFederalTaxWithheld")),
-                   Items("/form1099Miscs", "1099-MISC", title=("payer",),
+                   Items("/form1099Miscs", "1099-MISC", heading="Forms 1099-MISC", title=("payer",),
                          first=("filer", "payer", "payer/tin", "writableOtherIncome", "writableFederalWithholding"))),
             modules=("unemployment", "form1099Misc", "income")),
     Section("business", "Self-employment",
-            items=(Items("/businesses", "Business", title=("name",),
+            items=(Items("/businesses", "Business", heading="Businesses", title=("name",),
                          first=("filer", "name", "principalBusinessCode", "materiallyParticipated", "otherReceipts", "returnsAndAllowances", "costOfGoodsSold",
                                 "otherBusinessIncome", "advertising", "carAndTruckExpenses", "commissionsAndFees",
                                 "contractLabor", "insurance", "interestPaid", "legalAndProfessional", "officeExpense",
                                 "rentOrLease", "repairsAndMaintenance", "supplies", "taxesAndLicenses", "travel",
                                 "deductibleMeals", "utilities", "wagesPaid", "otherExpenses")),
-                   Items("/form1099Necs", "1099-NEC", title=("payer",),
+                   Items("/form1099Necs", "1099-NEC", heading="Forms 1099-NEC", title=("payer",),
                          first=("business", "payer", "payerTin", "writableAmount", "writableFederalWithholding")),
-                   Items("/form1099Ks", "1099-K", title=("payer",),
+                   Items("/form1099Ks", "1099-K", heading="Forms 1099-K", title=("payer",),
                          first=("business", "payer", "payerTin", "writableAmount", "writableFederalWithholding"))),
             modules=("selfEmployment",),
             note="A simple sole proprietor only. No depreciation, home office or business loss. Add the business "
@@ -122,7 +123,7 @@ SECTIONS = (
                                 "writableAmountPaidForCare")),),
             modules=("cdcc",)),
     Section("health", "Marketplace health insurance",
-            items=(Items("/1095As", "Form 1095-A", first=("policyNumber", "marketplaceState", "writablePtcAnnualPremium",
+            items=(Items("/1095As", "Form 1095-A", heading="Forms 1095-A", first=("policyNumber", "marketplaceState", "writablePtcAnnualPremium",
                                                              "writableSlcspAnnualPremium", "writableAptcAnnualAmount")),),
             modules=("ptc", "spouseSection"),
             note="Follows the IRS draft 2026 Form 8962 instructions: no credit over 400 percent of the poverty line, "
@@ -150,6 +151,13 @@ SECTIONS = (
                                               "10a", "10b", "11", "12", "13a", "13b", "14", "15"))),
 )
 BY_KEY = {s.key: s for s in SECTIONS}
+# The side menu: sections grouped the way a return is worked through.
+NAV = (("Client", ("taxpayers", "dependents")),
+       ("Income", ("w2", "interest", "investments", "retirement", "other-income", "business")),
+       ("Deductions and credits", ("schedule-1a", "education", "adjustments", "care", "health")),
+       ("State", ("ohio",)),
+       ("Finish", ("refund", "preparer")))
+assert {k for _, keys in NAV for k in keys} == set(BY_KEY), "every section belongs in the menu exactly once"
 
 # Figures shown beside every screen: (fact, label)
 SUMMARY = (("/agi", "Adjusted gross income"), ("/taxableIncome", "Taxable income"), ("/totalTax", "Federal tax"),

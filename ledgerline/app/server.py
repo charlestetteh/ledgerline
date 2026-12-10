@@ -170,6 +170,8 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         if collection == "/filers":
             name = " ".join(str(graph._values.get(f"/filers/#{item_id}/{k}", "")) for k in ("firstName", "lastName")).strip()
             return ("Primary filer" if item_id == PRIMARY else "Spouse") + (f": {name}" if name else "")
+        if spec is None:
+            spec = next((i for s in screens.SECTIONS for i in s.items if i.collection == collection), None)
         keys = spec.title if spec else ()
         text = " ".join(str(graph._values.get(f"{collection}/#{item_id}/{k}", "")) for k in keys).strip()
         return text or (spec.label if spec else "Item")

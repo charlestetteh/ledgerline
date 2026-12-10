@@ -270,7 +270,7 @@ _LITERALS = {"Dollar", "Int", "Rational", "Day", "Days", "String", "Enum", "Bool
 SUPPORTED = set(_COMPARE) | _LITERALS | {
     "Dependency", "Add", "Subtract", "Multiply", "Divide", "Switch", "All", "Any",
     "Not", "LesserOf", "GreaterOf", "Round", "IsComplete", "Count", "CollectionSum",
-    "CollectionSize", "Filter", "Find", "StepwiseMultiply", "Minimum", "Maximum",
+    "CollectionSize", "Filter", "Find", "LinkedItems", "StepwiseMultiply", "Minimum", "Maximum",
     "Paste", "AsString", "AsDecimalString", "EIN", "Today", "IndexOf",
     "FirstNCollectionItems", "TruncateNameForMeF", "StripChars", "Trim", "ToUpper", "TruncateCents", "Length", "RoundToInt", "EnumOptions", "EnumOptionsSize", "EnumOptionsContains",
 }
@@ -617,6 +617,8 @@ class Graph:
             return vectorize(_strict(lambda c: len(c.ids)), ev(kids[0]))
         if tag in ("Filter", "Find"):
             return self._collect(tag, el, ctx)
+        if tag == "LinkedItems":
+            return self._linked(el, ctx)
         raise UnsupportedOperator(tag, abstract(ctx))
 
     @staticmethod
@@ -733,6 +735,26 @@ class Graph:
         base = refs[0][:-1] if refs else self._coll_base(ctx, el.get("path", ""))
         return Result(Coll(base, tuple(p[-1][1:] for p in hits)),
                       complete and all(t.complete for t in tests))
+
+    def _linked(self, el: ET.Element, ctx: Ctx) -> Result:
+        """<LinkedItems path="/form1099Necs" link="business" />, evaluated inside a collection
+        item: the items of the other collection whose link points at this item. A Ledgerline
+        addition; Direct File has no operator for the reverse of a CollectionItem link."""
+        owner = next((s[1:] for s in reversed(ctx) if s.startswith("#")), None)
+        if owner is None:
+            raise UnsupportedOperator("LinkedItems outside a collection item", abstract(ctx))
+        path, link = el.get("path", "").rstrip("/"), el.get("link", "")
+        found, _, complete = self._resolve((), path + "/*")
+        refs: list[Ctx] = [p for p, _ in found if p is not None]
+        hits = []
+        for p in refs:
+            r = self._fact(p + (link,))
+            if not (isinstance(r, Result) and r.has_value and isinstance(r.value, Item)):
+                complete = False  # a form not yet assigned to anything
+            elif r.value.id == owner:
+                hits.append(p)
+        base = refs[0][:-1] if refs else self._coll_base((), path)
+        return Result(Coll(base, tuple(p[-1][1:] for p in hits)), complete)
 
     def _coll_base(self, ctx: Ctx, path: str) -> Ctx:
         found, _, _ = self._resolve(ctx, path)

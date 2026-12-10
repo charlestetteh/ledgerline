@@ -154,6 +154,10 @@ ADDED_TERMS = [
      "/deductibleSelfEmploymentTax", "Schedule 1 line 15, IRC 164(f)"),
     ("taxCalculations", "/totalTax", "/taxLessNonRefundableCredits", "/line21OfSchedule2",
      "Other taxes from Schedule 2 are added after nonrefundable credits (Form 1040 line 23)"),
+    ("taxCalculations", "/form1099Withholding", "/form1099RsFederalIncomeTaxWithheld",
+     "/form1099NecAndKFederalIncomeTaxWithheld", "Box 4 of Forms 1099-NEC and 1099-K (Form 1040 line 25b)"),
+    ("taxCalculations", "/form1099Withholding", "/form1099NecAndKFederalIncomeTaxWithheld",
+     "/investmentFederalIncomeTaxWithheld", "Box 4 of Forms 1099-DIV and 1099-B (Form 1040 line 25b)"),
 ]
 
 # (module, fact path, old dependency, new dependency, why): Direct File used wages as earned income
@@ -179,23 +183,10 @@ SWAPPED = [(m, f, "/employerIncomeSubtotal", "/earnedIncomeSubtotal", _EARNED) f
 QBI_DEDUCTION = """<Derived>
         <!-- Form 8995 below the threshold, with the IRC 199A(i) floor that starts in 2026: at least
              $400 when qualified business income is $1,000 or more. Material participation is
-             assumed; /selfEmploymentOutOfScope flags a return where it is not so. -->
+             assumed; /selfEmploymentOutOfScope flags a return where it is not so. With no
+             business income the deduction is 20 percent of section 199A dividends, within the
+             taxable income limit. -->
         <Switch>
-          <Case>
-            <When>
-              <LessThanOrEqual>
-                <Left>
-                  <Dependency module="selfEmployment" path="/qualifiedBusinessIncome" />
-                </Left>
-                <Right>
-                  <Dollar>0</Dollar>
-                </Right>
-              </LessThanOrEqual>
-            </When>
-            <Then>
-              <Dollar>0</Dollar>
-            </Then>
-          </Case>
           <Case>
             <When>
               <GreaterThanOrEqual>
@@ -418,6 +409,53 @@ PTC_NOT_APPLICABLE_2026 = """<Derived>
         </Any>
       </Derived>"""
 
+TAX_EXEMPT_INTEREST = """<Derived>
+        <Round>
+          <Add>
+            <CollectionSum>
+              <Dependency path="/interestReports/*/taxExemptInterest" />
+            </CollectionSum>
+            <Dependency path="/exemptInterestDividends" />
+          </Add>
+        </Round>
+      </Derived>"""
+
+QDCG_TAX = """<Derived>
+        <!-- Form 1040 line 16. With qualified dividends or a net capital gain the tax is the smaller
+             of the worksheet tax and the regular tax (worksheet lines 23 to 25). -->
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/usesQdcgWorksheet" />
+            </When>
+            <Then>
+              <LesserOf>
+                <Dependency path="/qdcgWorksheetTax" />
+                <Dependency path="/regularTaxOnTaxableIncome" />
+              </LesserOf>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dependency path="/regularTaxOnTaxableIncome" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>"""
+
+# (module, fact to copy, new path, {dependency: replacement}): the same computation applied to
+# another amount. Copies are taken after the constants are patched, so they carry 2026 figures.
+COPIED = [
+    ("taxCalculations", "/tentativeTaxFromTaxableIncome", "/regularTaxOnTaxableIncome", {}),
+    ("taxCalculations", "/roundedTaxableIncome", "/roundedQdcgOrdinaryIncome",
+     {"/taxableIncome": "/qdcgOrdinaryIncome"}),
+    ("taxCalculations", "/tentativeTaxFromTaxableIncome", "/taxOnQdcgOrdinaryIncome",
+     {"/roundedTaxableIncome": "/roundedQdcgOrdinaryIncome", "/taxableIncome": "/qdcgOrdinaryIncome"}),
+]
+
 NEW_DERIVED = [
     ("schedule3", "/sched3Line3", _just("/nonrefundableEducationCredits", "Form 8863 line 19"), "Form 8863"),
     ("taxCalculations", "/americanOpportunityCredit",
@@ -429,6 +467,13 @@ NEW_DERIVED = [
     ("ptc", "/below100ThresholdAndNotEligibleForMedicaidBecauseOfImmigrationStatus", PTC_NO_ALIEN_EXCEPTION,
      "Public Law 119-21 section 71302"),
     ("ptc", "/notPtcApplicableTaxPayer", PTC_NOT_APPLICABLE_2026, "400 percent limit returns in 2026"),
+    ("income", "/qualifiedDividends", _just("/totalQualifiedDividends", "Forms 1099-DIV box 1b"), "Form 1099-DIV"),
+    ("income", "/ordinaryDividends", _just("/totalOrdinaryDividends", "Forms 1099-DIV box 1a"), "Form 1099-DIV"),
+    ("income", "/capitalGainsOrLosses", _just("/netCapitalGainOrDeductibleLoss", "Schedule D line 16 or 21"),
+     "Schedule D; IRC 1211(b)"),
+    ("interest", "/taxExemptInterest", TAX_EXEMPT_INTEREST, "Form 1040 line 2a includes exempt-interest dividends"),
+    ("taxCalculations", "/tentativeTaxFromTaxableIncome", QDCG_TAX,
+     "Qualified Dividends and Capital Gain Tax Worksheet (IRC 1(h))"),
     ("taxCalculations", "/line21OfSchedule2", _just("/selfEmploymentTax", "Schedule 2 line 4"),
      "Schedule 2 line 21: self-employment tax is the only other tax the software computes"),
 ]
@@ -497,6 +542,17 @@ def patch_derived(text: str, path: str, derived: str) -> str:
     return text[:start] + body[:s] + derived + body[e:] + text[end:]
 
 
+def copy_fact(text: str, path: str, new_path: str, renames: dict[str, str]) -> str:
+    start, end = fact_span(text, path)
+    body = text[start:end].replace(f'<Fact path="{path}">', f'<Fact path="{new_path}">', 1)
+    body = re.sub(r"[ \t]*<Export[^>]*/>\n|[ \t]*<ExportZero />\n", "", body)
+    for old, new in renames.items():
+        body = _dependency(old).sub(lambda m: f'{m.group(1)}<Dependency path="{new}" />', body)
+    marker = "\n  </Facts>"
+    at = text.rindex(marker)
+    return text[:at] + "\n    " + body + "\n" + text[at:]
+
+
 def build() -> dict[str, str]:
     texts = {f.stem: f.read_text() for f in sorted(SRC.glob("*.xml"))}
     for module, path, pairs, _source in CONSTANTS:
@@ -505,6 +561,8 @@ def build() -> dict[str, str]:
         texts[module] = add_term(texts[module], path, anchor, new)
     for module, path, old, new, _why in SWAPPED:
         texts[module] = swap_dependency(texts[module], path, old, new)
+    for module, path, new_path, renames in COPIED:
+        texts[module] = copy_fact(texts[module], path, new_path, renames)
     for module, path, derived, _why in NEW_DERIVED:
         texts[module] = patch_derived(texts[module], path, derived)
     for f in sorted(ADD.glob("*.xml")):
@@ -522,7 +580,7 @@ def main() -> None:
     for name, text in texts.items():
         (OUT / f"{name}.xml").write_text(text)
     changed = sum(o != n for _, _, pairs, _ in CONSTANTS for o, n in pairs)
-    print(f"wrote {OUT.relative_to(ROOT)}: {changed} constants changed, {len(ADDED_TERMS) + len(SWAPPED) + len(NEW_DERIVED)} rules rewritten, "
+    print(f"wrote {OUT.relative_to(ROOT)}: {changed} constants changed, {len(ADDED_TERMS) + len(SWAPPED) + len(NEW_DERIVED) + len(COPIED)} rules rewritten, "
           f"{len(list(ADD.glob('*.xml')))} modules added")
 
 

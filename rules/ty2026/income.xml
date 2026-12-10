@@ -490,7 +490,8 @@
         OUT OF SCOPE</Description>
 
       <Derived>
-        <Dollar>0</Dollar>
+        <!-- Forms 1099-DIV box 1b -->
+        <Dependency path="/totalQualifiedDividends" />
       </Derived>
     </Fact>
 
@@ -501,7 +502,8 @@
       <Export downstreamFacts="true" />
 
       <Derived>
-        <Dollar>0</Dollar>
+        <!-- Forms 1099-DIV box 1a -->
+        <Dependency path="/totalOrdinaryDividends" />
       </Derived>
     </Fact>
 
@@ -701,7 +703,8 @@
         OUT OF SCOPE</Description>
       <Export downstreamFacts="true" />
       <Derived>
-        <Dollar>0</Dollar>
+        <!-- Schedule D line 16 or 21 -->
+        <Dependency path="/netCapitalGainOrDeductibleLoss" />
       </Derived>
     </Fact>
 

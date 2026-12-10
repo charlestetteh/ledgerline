@@ -1,4 +1,5 @@
 """The local web app, driven through its ASGI interface (no network, no browser)."""
+from decimal import Decimal
 import asyncio
 import json
 import re
@@ -310,3 +311,44 @@ def test_fields_carry_plain_labels(client):
     for label in ("Wages (box 1)", "Federal income tax withheld (box 2)", "Employer identification number (box b)"):
         assert label in page
     assert "SSN or ITIN" in client.get(f"/r/{rid}/taxpayers")["text"]
+
+
+def test_1099_forms_are_entered_one_by_one_and_assigned_to_a_business(client):
+    client.unlock()
+    rid = simple_return(client)
+    graph = client.app.state.ledgerline.open_returns[rid][1]
+
+    def add(collection):
+        assert client.post(f"/api/r/{rid}/add", {"collection": collection})["json"]["ok"]
+        return graph._values[collection].ids[-1]
+
+    b = add("/businesses")
+    for key, value in (("filer", "primary"), ("name", "Test Lawn Care"), ("materiallyParticipated", True)):
+        assert put(client, rid, f"/businesses/#{b}/{key}", value)["ok"], key
+    n = add("/form1099Necs")
+    page = client.get(f"/r/{rid}/business")["text"]
+    assert "Business this 1099-NEC belongs to" in page and "Test Lawn Care" in page
+    assert f"/form1099Necs/#{n}/business" in client.get(f"/r/{rid}/needed")["text"]
+    for key, value in (("business", b), ("payer", "Client One"), ("writableAmount", "7,000"),
+                       ("writableFederalWithholding", "300")):
+        assert put(client, rid, f"/form1099Necs/#{n}/{key}", value)["ok"], key
+    assert graph.get(f"/businesses/#{b}/netProfit") == 7000
+    assert graph.get("/totalWithholding") == 5500
+
+    d = add("/form1099Divs")
+    for key, value in (("filer", "primary"), ("payer", "Test Fund"), ("writableOrdinaryDividends", "2000"),
+                       ("writableQualifiedDividends", "1500")):
+        assert put(client, rid, f"/form1099Divs/#{d}/{key}", value)["ok"], key
+    s = add("/capitalSales")
+    for key, value in (("filer", "primary"), ("description", "10 sh Test Corp"), ("term", "longTerm"),
+                       ("writableProceeds", "900"), ("writableCostBasis", "1000.50"), ("writableAdjustment", "-25")):
+        assert put(client, rid, f"/capitalSales/#{s}/{key}", value)["ok"], key
+    assert graph.get(f"/capitalSales/#{s}/gainOrLoss") == Decimal("-125.50")
+    assert "Total ordinary dividends (box 1a)" in client.get(f"/r/{rid}/investments")["text"]
+    forms = client.get(f"/r/{rid}/forms")["text"]
+    for title in ("Form 8949", "Schedule D", "Qualified Dividends and Capital Gain Tax Worksheet"):
+        assert title in forms
+
+    # Removing the business must not leave the 1099-NEC silently counted nowhere.
+    assert client.post(f"/api/r/{rid}/remove", {"collection": "/businesses", "id": b})["json"]["ok"]
+    assert f"/form1099Necs/#{n}/business" not in graph._values

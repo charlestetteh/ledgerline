@@ -412,3 +412,39 @@ xml = "TIN"
 fact = "/primaryFiler/tin"
 type = "ssn"
 required = true
+
+# Dividends and capital gains: Form 1040 lines 3a, 3b and 7 are not in irs1040.toml yet, and
+# Schedule B, Schedule D and Form 8949 have no mapping at all.
+[[requires]]
+form = "Form 1040 lines 3a and 3b (dividends)"
+document = "IRS1040 dividend lines"
+fact = "/ordinaryDividends"
+test = "nonzero"
+
+[[requires]]
+form = "Form 1040 line 7 (capital gain or loss)"
+document = "IRS1040 capital gain line"
+fact = "/capitalGainsOrLosses"
+test = "nonzero"
+
+[[requires]]
+form = "Schedule B"
+document = "IRS1040ScheduleB"
+fact = "/scheduleBRequiredForDividends"
+
+[[requires]]
+form = "Schedule D"
+document = "IRS1040ScheduleD"
+fact = "/scheduleDRequired"
+
+[[requires]]
+form = "Form 8949"
+document = "IRS8949"
+fact = "/capitalSales"
+test = "any"
+
+[[requires]]
+form = "Form 8995 (section 199A dividends)"
+document = "IRS8995"
+fact = "/section199ADividends"
+test = "nonzero"

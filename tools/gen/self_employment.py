@@ -23,6 +23,16 @@ HEADER = """ Schedule C, Schedule SE and the qualified business income deduction
 INCOME = [("receipts1099Nec", "Nonemployee compensation reported on Forms 1099-NEC"),
           ("receipts1099K", "Payments reported on Forms 1099-K"),
           ("otherReceipts", "Gross receipts not reported on a 1099")]
+# Forms 1099 entered one by one and assigned to a business: (collection, business fact that
+# totals them, the fact on the business that lists them, form name, amount box)
+FORMS_1099 = [("/form1099Necs", "receipts1099Nec", "form1099NecsOfBusiness", "1099-NEC",
+               "Nonemployee compensation (box 1)"),
+              ("/form1099Ks", "receipts1099K", "form1099KsOfBusiness", "1099-K",
+               "Gross amount of payment card and third party network transactions (box 1a)")]
+
+
+def if_entered(collection: str, then: str) -> str:
+    return switch((op("IsComplete", dep(collection)), then), ("else", dollar(0)))
 EXPENSES = [("advertising", "Advertising (line 8)"), ("carAndTruckExpenses", "Car and truck expenses (line 9)"),
             ("commissionsAndFees", "Commissions and fees (line 10)"), ("contractLabor", "Contract labor (line 11)"),
             ("insurance", "Insurance other than health (line 15)"), ("interestPaid", "Interest (line 16)"),
@@ -52,13 +62,35 @@ f = [
     derived("/secondaryFilerBusinesses", "Businesses of the secondary filer",
             '<Filter path="/businesses">\n  <Dependency path="belongsToSecondaryFiler" />\n</Filter>'),
 ]
-for key, name in INCOME + [("returnsAndAllowances", "Returns and allowances (line 2)"),
+for coll, total, listing, form, box in FORMS_1099:
+    f += [
+        writable(coll, f"Forms {form}", "<Collection />"),
+        writable(f"{coll}/*/business", f"Business this Form {form} belongs to", '<CollectionItem collection="/businesses" />'),
+        writable(f"{coll}/*/payer", "Payer's name", "<String />"),
+        writable(f"{coll}/*/payerTin", "Payer's TIN", "<String />",
+                 '<Limit type="Match">\n  <String>[0-9]{2}-?[0-9]{7}|[0-9]{3}-?[0-9]{2}-?[0-9]{4}</String>\n</Limit>'),
+        writable(f"{coll}/*/writableAmount", box),
+        writable(f"{coll}/*/writableFederalWithholding", "Federal income tax withheld (box 4)"),
+        derived(f"{coll}/*/amount", box, or_zero("../writableAmount")),
+        derived(f"{coll}/*/federalWithholding", "Federal income tax withheld (box 4)",
+                or_zero("../writableFederalWithholding")),
+        derived(f"/businesses/*/{listing}", f"Forms {form} assigned to this business",
+                f'<LinkedItems path="{coll}" link="business" />'),
+        derived(f"/businesses/*/{total}", dict(INCOME)[total],
+                if_entered(coll, op("CollectionSum", dep(f"../{listing}/*/amount"))),
+                f"The total of the Forms {form} entered for this business."),
+    ]
+f.append(derived("/form1099NecAndKFederalIncomeTaxWithheld", "Federal income tax withheld on Forms 1099-NEC and 1099-K",
+                 op("Add", *[if_entered(c, op("CollectionSum", dep(f"{c}/*/federalWithholding")))
+                             for c, *_ in FORMS_1099]),
+                 "Backup withholding, box 4 of each form. Goes to Form 1040 line 25b."))
+for key, name in [INCOME[2]] + [("returnsAndAllowances", "Returns and allowances (line 2)"),
                            ("costOfGoodsSold", "Cost of goods sold (line 4)"),
                            ("otherBusinessIncome", "Other business income (line 6)")] + EXPENSES:
     f.append(writable(f"/businesses/*/{key}", name))
 f += [
     derived("/businesses/*/grossReceipts", "Gross receipts (line 1)",
-            op("Add", *[or_zero(f"../{k}") for k, _ in INCOME])),
+            op("Add", dep("../receipts1099Nec"), dep("../receipts1099K"), or_zero("../otherReceipts"))),
     derived("/businesses/*/grossIncome", "Gross income (line 7)",
             op("Add", sub(dep("../grossReceipts"), or_zero("../returnsAndAllowances"), or_zero("../costOfGoodsSold")),
                or_zero("../otherBusinessIncome"))),
@@ -144,15 +176,19 @@ f += [
                                           dep("/schedule1ATotalDeductions"),
                                           dep("/charitableDeductionForNonItemizers")))),
     derived("/qualifiedBusinessIncomeDeductionBeforeMinimum", "20 percent limit (Form 8995 lines 5 to 15)",
-            op("Round", op("LesserOf", rate("20/100", dep("/qualifiedBusinessIncome")),
+            op("Round", op("LesserOf",
+                           op("Add", rate("20/100", op("GreaterOf", dollar(0), dep("/qualifiedBusinessIncome"))),
+                              rate("20/100", dep("/section199ADividends"))),
                            rate("20/100", op("GreaterOf", dollar(0),
-                                             sub(dep("/taxableIncomeBeforeQbiDeduction"), dep("/qualifiedDividends"),
-                                                 op("GreaterOf", dollar(0), dep("/capitalGainsOrLosses")))))))),
+                                             sub(dep("/taxableIncomeBeforeQbiDeduction"), dep("/totalQualifiedDividends"),
+                                                 dep("/netCapitalGainForTax")))))),
+            "20 percent of qualified business income plus 20 percent of section 199A (REIT) dividends, "
+            "limited to 20 percent of taxable income less net capital gain."),
     derived("/selfEmploymentNeedsForm8959", "Additional Medicare Tax may apply (not supported)",
             cmp("GreaterThan", op("Add", dep("/employerIncomeSubtotal"),
                                   op("GreaterOf", dollar(0), both("NetEarningsFromSelfEmployment"))), THRESHOLD_8959)),
     derived("/selfEmploymentOverQbiThreshold", "Taxable income is over the section 199A threshold (not supported)",
-            op("All", dep("/hasBusinesses"),
+            op("All", op("Any", dep("/hasBusinesses"), cmp("GreaterThan", dep("/section199ADividends"), dollar(0))),
                cmp("GreaterThan", dep("/taxableIncomeBeforeQbiDeduction"), THRESHOLD_QBI)),
             "Rev. Proc. 2025-32 section 4.26."),
     derived("/selfEmploymentHasLoss", "A filer has an overall business loss (not supported)",

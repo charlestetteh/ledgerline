@@ -10,9 +10,12 @@
 
       <Derived>
         <Round>
-          <CollectionSum>
-            <Dependency path="/interestReports/*/taxExemptInterest" />
-          </CollectionSum>
+          <Add>
+            <CollectionSum>
+              <Dependency path="/interestReports/*/taxExemptInterest" />
+            </CollectionSum>
+            <Dependency path="/exemptInterestDividends" />
+          </Add>
         </Round>
       </Derived>
     </Fact>

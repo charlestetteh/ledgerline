@@ -7,12 +7,20 @@ from decimal import Decimal as D
 from test_ty2026 import load, primary, secondary, wages_key
 
 
+FORMS = {"receipts1099Nec": "/form1099Necs", "receipts1099K": "/form1099Ks"}
+
+
 def with_business(g, owner, **amounts):
     g.set("/businesses", ["b1"])
     g.set("/businesses/#b1/filer", owner.rsplit("#", 1)[1])
     g.set("/businesses/#b1/materiallyParticipated", True)
     for k, v in amounts.items():
-        g.set(f"/businesses/#b1/{k}", v)
+        if k in FORMS:  # a 1099 total: enter it as one form assigned to this business
+            g.set(FORMS[k], ["f1"])
+            g.set(f"{FORMS[k]}/#f1/business", "b1")
+            g.set(f"{FORMS[k]}/#f1/writableAmount", v)
+        else:
+            g.set(f"/businesses/#b1/{k}", v)
     return g
 
 

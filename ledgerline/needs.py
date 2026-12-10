@@ -101,6 +101,13 @@ def missing(graph: Graph, path: str, limit: int = 200, first_only: bool = False)
                     expr(child, ctx)
                     if first_only and len(found) > before:
                         return  # later conditions may never be asked once this one is answered
+        elif tag == "LinkedItems":
+            collection = el.get("path", "")
+            dependency(collection, ctx)
+            refs, _m, _c = graph._resolve((), collection.rstrip("/") + "/*")
+            for p, _ok in refs:
+                if p is not None:
+                    fact(p + (el.get("link", ""),))
         elif tag in _ITEM_SCOPED and el.get("path"):
             collection = el.get("path", "")
             dependency(collection, ctx)

@@ -216,6 +216,13 @@ def remove_item(graph: Graph, collection: str, item_id: str) -> None:
     prefix = f"{collection}/#{item_id}/"
     for key in [k for k in graph._values if k.startswith(prefix)]:
         del graph._values[key]
+    # Links from other items to this one (a 1099-NEC's business) are cleared, so the form is asked
+    # about again instead of pointing at something that is gone.
+    for key, value in list(graph._values.items()):
+        if isinstance(value, Item) and value.id == item_id and "/#" in key:
+            fact = graph.dictionary.facts.get(abstract(key))
+            if fact is not None and fact.writable is not None and fact.writable.get("collection") == collection:
+                del graph._values[key]
     graph.set(collection, [i for i in members.ids if i != item_id])
 
 

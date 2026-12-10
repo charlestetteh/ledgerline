@@ -1,0 +1,1764 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<!-- Form 1099-DIV, sales of capital assets (Form 1099-B, Form 8949, Schedule D) and the
+     Qualified Dividends and Capital Gain Tax Worksheet. Not part of Direct File; written for Ledgerline.
+     Law: IRC 1(h), 1(j)(5), 1211(b), 1212(b), 1222; Rev. Proc. 2025-32 section 4.03.
+     In scope: ordinary and qualified dividends, capital gain distributions, exempt-interest
+     dividends, section 199A dividends, sales entered row by row (or as a broker's totals for one
+     Form 8949 category), loss carryovers brought in from last year, the $3,000 loss limit.
+     Out of scope, and flagged by /investmentsOutOfScope where the rules can see it:
+       - unrecaptured section 1250 gain, section 1202 gain, collectibles (Schedule D Tax Worksheet)
+       - the net investment income tax (Form 8960) once AGI passes its threshold
+     Not computed at all: the foreign tax credit (/foreignTaxPaidNotClaimed says when tax was
+     entered), the alternative minimum tax, the capital loss carryover to next year, wash sales
+     beyond the adjustment the broker reports, sales of a home, installment sales, Form 4797. -->
+<FactDictionaryModule>
+  <Facts>
+
+    <Fact path="/form1099Divs">
+      <Name>Forms 1099-DIV</Name>
+      <Writable>
+        <Collection />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/filer">
+      <Name>Recipient</Name>
+      <Writable>
+        <CollectionItem collection="/filers" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/payer">
+      <Name>Payer's name</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/payerTin">
+      <Name>Payer's TIN</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>[0-9]{2}-?[0-9]{7}|[0-9]{3}-?[0-9]{2}-?[0-9]{4}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableOrdinaryDividends">
+      <Name>Total ordinary dividends (box 1a)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/ordinaryDividends">
+      <Name>Total ordinary dividends (box 1a)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableOrdinaryDividends" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableOrdinaryDividends" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableQualifiedDividends">
+      <Name>Qualified dividends (box 1b)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/qualifiedDividends">
+      <Name>Qualified dividends (box 1b)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableQualifiedDividends" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableQualifiedDividends" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableCapitalGainDistributions">
+      <Name>Total capital gain distributions (box 2a)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/capitalGainDistributions">
+      <Name>Total capital gain distributions (box 2a)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableCapitalGainDistributions" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableCapitalGainDistributions" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableUnrecaptured1250Gain">
+      <Name>Unrecaptured section 1250 gain (box 2b)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/unrecaptured1250Gain">
+      <Name>Unrecaptured section 1250 gain (box 2b)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableUnrecaptured1250Gain" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableUnrecaptured1250Gain" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableSection1202Gain">
+      <Name>Section 1202 gain (box 2c)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/section1202Gain">
+      <Name>Section 1202 gain (box 2c)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableSection1202Gain" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableSection1202Gain" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableCollectiblesGain">
+      <Name>Collectibles (28%) gain (box 2d)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/collectiblesGain">
+      <Name>Collectibles (28%) gain (box 2d)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableCollectiblesGain" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableCollectiblesGain" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableNondividendDistributions">
+      <Name>Nondividend distributions (box 3)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/nondividendDistributions">
+      <Name>Nondividend distributions (box 3)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableNondividendDistributions" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableNondividendDistributions" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableFederalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/federalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableFederalWithholding" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableFederalWithholding" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableSection199ADividends">
+      <Name>Section 199A dividends (box 5)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/section199ADividends">
+      <Name>Section 199A dividends (box 5)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableSection199ADividends" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableSection199ADividends" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableForeignTaxPaid">
+      <Name>Foreign tax paid (box 7)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/foreignTaxPaid">
+      <Name>Foreign tax paid (box 7)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableForeignTaxPaid" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableForeignTaxPaid" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/writableExemptInterestDividends">
+      <Name>Exempt-interest dividends (box 12)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Divs/*/exemptInterestDividends">
+      <Name>Exempt-interest dividends (box 12)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableExemptInterestDividends" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableExemptInterestDividends" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/hasForm1099Divs">
+      <Name>The return has at least one Form 1099-DIV</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/form1099Divs" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/form1099Divs" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/totalOrdinaryDividends">
+      <Name>Ordinary dividends (Form 1040 line 3b)</Name>
+      <Derived>
+        <Round>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Divs" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Divs/*/ordinaryDividends" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/totalQualifiedDividends">
+      <Name>Qualified dividends (Form 1040 line 3a)</Name>
+      <Derived>
+        <Round>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Divs" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Divs/*/qualifiedDividends" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalGainDistributions">
+      <Name>Capital gain distributions (Schedule D line 13)</Name>
+      <Derived>
+        <Round>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Divs" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Divs/*/capitalGainDistributions" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/exemptInterestDividends">
+      <Name>Exempt-interest dividends (included on Form 1040 line 2a)</Name>
+      <Derived>
+        <Round>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Divs" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Divs/*/exemptInterestDividends" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/section199ADividends">
+      <Name>Section 199A dividends (Form 8995 line 6)</Name>
+      <Derived>
+        <Round>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Divs" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Divs/*/section199ADividends" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/foreignTaxPaid">
+      <Name>Foreign tax paid, from Forms 1099-DIV box 7</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/form1099Divs" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/form1099Divs/*/foreignTaxPaid" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBRequiredForDividends">
+      <Name>Ordinary dividends are over $1,500, so Schedule B Part II is required</Name>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Dependency path="/totalOrdinaryDividends" />
+          </Left>
+          <Right>
+            <Dollar>1500</Dollar>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalSaleTermOptions">
+      <Name>How long the asset was held</Name>
+      <Derived>
+        <EnumOptions>
+          <String>shortTerm</String>
+          <String>longTerm</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalSaleBasisReportingOptions">
+      <Name>Form 8949 category</Name>
+      <Derived>
+        <EnumOptions>
+          <String>basisReportedToIrs</String>
+          <String>basisNotReportedToIrs</String>
+          <String>noForm1099B</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalSales">
+      <Name>Sales of stocks and other capital assets</Name>
+      <Writable>
+        <Collection />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/filer">
+      <Name>Whose sale this is</Name>
+      <Writable>
+        <CollectionItem collection="/filers" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/broker">
+      <Name>Broker or payer on Form 1099-B</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/description">
+      <Name>Description of property (box 1a)</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/dateAcquired">
+      <Name>Date acquired, or VARIOUS (box 1b)</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/dateSold">
+      <Name>Date sold, or VARIOUS (box 1c)</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/term">
+      <Name>Short-term (held one year or less) or long-term (box 2)</Name>
+      <Writable>
+        <Enum optionsPath="/capitalSaleTermOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/basisReporting">
+      <Name>Was the basis reported to the IRS (boxes 12 and Form 8949 category)</Name>
+      <Writable>
+        <Enum optionsPath="/capitalSaleBasisReportingOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/writableProceeds">
+      <Name>Proceeds (box 1d)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/writableCostBasis">
+      <Name>Cost or other basis (box 1e)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/writableAdjustment">
+      <Name>Adjustment to gain or loss (Form 8949 column g)</Name>
+      <Description>A disallowed wash sale loss (box 1g) is a positive amount. Leave empty when there is none.</Description>
+      <Writable>
+        <Dollar />
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/writableFederalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/capitalSales/*/federalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableFederalWithholding" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableFederalWithholding" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalSales/*/gainOrLoss">
+      <Name>Gain or loss (Form 8949 column h)</Name>
+      <Description>Proceeds less basis, plus the adjustment.</Description>
+      <Derived>
+        <Add>
+          <Subtract>
+            <Minuend>
+              <Dependency path="../writableProceeds" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="../writableCostBasis" />
+            </Subtrahends>
+          </Subtract>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="../writableAdjustment" />
+                </IsComplete>
+              </When>
+              <Then>
+                <Dependency path="../writableAdjustment" />
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalSales/*/isShortTerm">
+      <Name>Short-term sale</Name>
+      <Derived>
+        <Equal>
+          <Left>
+            <Dependency path="../term" />
+          </Left>
+          <Right>
+            <Enum optionsPath="/capitalSaleTermOptions">shortTerm</Enum>
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalSales/*/shortTermGainOrLoss">
+      <Name>Short-term gain or loss</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="../isShortTerm" />
+            </When>
+            <Then>
+              <Dependency path="../gainOrLoss" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalSales/*/longTermGainOrLoss">
+      <Name>Long-term gain or loss</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="../isShortTerm" />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dependency path="../gainOrLoss" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/hasCapitalSales">
+      <Name>The return has at least one sale of a capital asset</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/capitalSales" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/capitalSales" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/shortTermCapitalLossCarryover">
+      <Name>Short-term capital loss carryover from last year (Schedule D line 6)</Name>
+      <Description>Entered as a positive amount, from last year's Capital Loss Carryover Worksheet.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/longTermCapitalLossCarryover">
+      <Name>Long-term capital loss carryover from last year (Schedule D line 14)</Name>
+      <Description>Entered as a positive amount, from last year's Capital Loss Carryover Worksheet.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/netShortTermCapitalGainOrLoss">
+      <Name>Net short-term capital gain or loss (Schedule D line 7)</Name>
+      <Derived>
+        <Round>
+          <Subtract>
+            <Minuend>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/capitalSales" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <CollectionSum>
+                      <Dependency path="/capitalSales/*/shortTermGainOrLoss" />
+                    </CollectionSum>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Minuend>
+            <Subtrahends>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/shortTermCapitalLossCarryover" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <Dependency path="/shortTermCapitalLossCarryover" />
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Subtrahends>
+          </Subtract>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/netLongTermCapitalGainOrLoss">
+      <Name>Net long-term capital gain or loss (Schedule D line 15)</Name>
+      <Derived>
+        <Round>
+          <Subtract>
+            <Minuend>
+              <Add>
+                <Switch>
+                  <Case>
+                    <When>
+                      <IsComplete>
+                        <Dependency path="/capitalSales" />
+                      </IsComplete>
+                    </When>
+                    <Then>
+                      <CollectionSum>
+                        <Dependency path="/capitalSales/*/longTermGainOrLoss" />
+                      </CollectionSum>
+                    </Then>
+                  </Case>
+                  <Case>
+                    <When>
+                      <True />
+                    </When>
+                    <Then>
+                      <Dollar>0</Dollar>
+                    </Then>
+                  </Case>
+                </Switch>
+                <Dependency path="/capitalGainDistributions" />
+              </Add>
+            </Minuend>
+            <Subtrahends>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/longTermCapitalLossCarryover" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <Dependency path="/longTermCapitalLossCarryover" />
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Subtrahends>
+          </Subtract>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleDNetGainOrLoss">
+      <Name>Combined net gain or loss (Schedule D line 16)</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/netShortTermCapitalGainOrLoss" />
+          <Dependency path="/netLongTermCapitalGainOrLoss" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalLossLimit">
+      <Name>Most capital loss deductible this year (Schedule D line 21)</Name>
+      <Description>IRC 1211(b).</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/isFilingStatusMFS" />
+            </When>
+            <Then>
+              <Dollar>1500</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>3000</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/netCapitalGainOrDeductibleLoss">
+      <Name>Capital gain or loss (Form 1040 line 7)</Name>
+      <Description>A net gain in full; a net loss up to the limit. The rest of a loss carries to next year, which the software does not work out.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThanOrEqual>
+                <Left>
+                  <Dependency path="/scheduleDNetGainOrLoss" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThanOrEqual>
+            </When>
+            <Then>
+              <Dependency path="/scheduleDNetGainOrLoss" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Subtract>
+                <Minuend>
+                  <Dollar>0</Dollar>
+                </Minuend>
+                <Subtrahends>
+                  <LesserOf>
+                    <Dependency path="/capitalLossLimit" />
+                    <Subtract>
+                      <Minuend>
+                        <Dollar>0</Dollar>
+                      </Minuend>
+                      <Subtrahends>
+                        <Dependency path="/scheduleDNetGainOrLoss" />
+                      </Subtrahends>
+                    </Subtract>
+                  </LesserOf>
+                </Subtrahends>
+              </Subtract>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/capitalLossExceedsLimit">
+      <Name>Part of the capital loss carries over to next year (worksheet not built)</Name>
+      <Derived>
+        <LessThan>
+          <Left>
+            <Dependency path="/scheduleDNetGainOrLoss" />
+          </Left>
+          <Right>
+            <Subtract>
+              <Minuend>
+                <Dollar>0</Dollar>
+              </Minuend>
+              <Subtrahends>
+                <Dependency path="/capitalLossLimit" />
+              </Subtrahends>
+            </Subtract>
+          </Right>
+        </LessThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleDRequired">
+      <Name>Schedule D is required</Name>
+      <Description>With capital gain distributions alone, Form 1040 line 7 is used with the box checked.</Description>
+      <Derived>
+        <Any>
+          <Dependency path="/hasCapitalSales" />
+          <GreaterThan>
+            <Left>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/shortTermCapitalLossCarryover" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <Dependency path="/shortTermCapitalLossCarryover" />
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/longTermCapitalLossCarryover" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <Dependency path="/longTermCapitalLossCarryover" />
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/netCapitalGainForTax">
+      <Name>Net capital gain taxed at the capital gain rates (worksheet line 3)</Name>
+      <Description>The smaller of Schedule D line 15 or 16, when both are gains.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="/netLongTermCapitalGainOrLoss" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="/scheduleDNetGainOrLoss" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <LesserOf>
+                <Dependency path="/netLongTermCapitalGainOrLoss" />
+                <Dependency path="/scheduleDNetGainOrLoss" />
+              </LesserOf>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgPreferentialIncome">
+      <Name>Qualified dividends plus net capital gain (worksheet line 4)</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/totalQualifiedDividends" />
+          <Dependency path="/netCapitalGainForTax" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/usesQdcgWorksheet">
+      <Name>Tax is figured with the Qualified Dividends and Capital Gain Tax Worksheet</Name>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Dependency path="/qdcgPreferentialIncome" />
+          </Left>
+          <Right>
+            <Dollar>0</Dollar>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgOrdinaryIncome">
+      <Name>Taxable income taxed at ordinary rates (worksheet line 5)</Name>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/taxableIncome" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/qdcgPreferentialIncome" />
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/maximumZeroRateAmount">
+      <Name>Maximum zero rate amount (worksheet line 6)</Name>
+      <Description>Rev. Proc. 2025-32 section 4.03.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Any>
+                <Dependency path="/isFilingStatusMFJ" />
+                <Dependency path="/isFilingStatusQSS" />
+              </Any>
+            </When>
+            <Then>
+              <Dollar>98900</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="/isFilingStatusMFS" />
+            </When>
+            <Then>
+              <Dollar>49450</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="/isFilingStatusHOH" />
+            </When>
+            <Then>
+              <Dollar>66200</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>49450</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/maximum15PercentRateAmount">
+      <Name>Maximum 15 percent rate amount (worksheet line 13)</Name>
+      <Description>Rev. Proc. 2025-32 section 4.03.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Any>
+                <Dependency path="/isFilingStatusMFJ" />
+                <Dependency path="/isFilingStatusQSS" />
+              </Any>
+            </When>
+            <Then>
+              <Dollar>613700</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="/isFilingStatusMFS" />
+            </When>
+            <Then>
+              <Dollar>306850</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="/isFilingStatusHOH" />
+            </When>
+            <Then>
+              <Dollar>579600</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>545500</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgLine7">
+      <Name>Worksheet line 7</Name>
+      <Derived>
+        <LesserOf>
+          <Dependency path="/taxableIncome" />
+          <Dependency path="/maximumZeroRateAmount" />
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgAmountAtZeroRate">
+      <Name>Amount taxed at 0 percent (worksheet line 9)</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/qdcgLine7" />
+          </Minuend>
+          <Subtrahends>
+            <LesserOf>
+              <Dependency path="/qdcgOrdinaryIncome" />
+              <Dependency path="/qdcgLine7" />
+            </LesserOf>
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgLine10">
+      <Name>Worksheet line 10</Name>
+      <Derived>
+        <LesserOf>
+          <Dependency path="/taxableIncome" />
+          <Dependency path="/qdcgPreferentialIncome" />
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgAmountAt15PercentRate">
+      <Name>Amount taxed at 15 percent (worksheet line 17)</Name>
+      <Derived>
+        <LesserOf>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/qdcgLine10" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/qdcgAmountAtZeroRate" />
+            </Subtrahends>
+          </Subtract>
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Subtract>
+              <Minuend>
+                <LesserOf>
+                  <Dependency path="/taxableIncome" />
+                  <Dependency path="/maximum15PercentRateAmount" />
+                </LesserOf>
+              </Minuend>
+              <Subtrahends>
+                <Add>
+                  <Dependency path="/qdcgOrdinaryIncome" />
+                  <Dependency path="/qdcgAmountAtZeroRate" />
+                </Add>
+              </Subtrahends>
+            </Subtract>
+          </GreaterOf>
+        </LesserOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgAmountAt20PercentRate">
+      <Name>Amount taxed at 20 percent (worksheet line 20)</Name>
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/qdcgLine10" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/qdcgAmountAtZeroRate" />
+            <Dependency path="/qdcgAmountAt15PercentRate" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/qdcgWorksheetTax">
+      <Name>Tax from the worksheet before comparing with the regular tax (line 23)</Name>
+      <Description>/taxOnQdcgOrdinaryIncome is the ordinary tax computation applied to worksheet line 5; tools/make_ty2026.py copies it from the regular computation so the two cannot drift.</Description>
+      <Derived>
+        <Round>
+          <Add>
+            <Multiply>
+              <Rational>15/100</Rational>
+              <Dependency path="/qdcgAmountAt15PercentRate" />
+            </Multiply>
+            <Multiply>
+              <Rational>20/100</Rational>
+              <Dependency path="/qdcgAmountAt20PercentRate" />
+            </Multiply>
+            <Dependency path="/taxOnQdcgOrdinaryIncome" />
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/investmentFederalIncomeTaxWithheld">
+      <Name>Federal income tax withheld on Forms 1099-DIV and 1099-B</Name>
+      <Derived>
+        <Add>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Divs" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Divs/*/federalWithholding" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/capitalSales" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/capitalSales/*/federalWithholding" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/investmentIncomeForNiit">
+      <Name>Interest, dividends and capital gains, for the Form 8960 check</Name>
+      <Derived>
+        <Add>
+          <Dependency path="/interestIncome" />
+          <Dependency path="/totalOrdinaryDividends" />
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Dependency path="/netCapitalGainOrDeductibleLoss" />
+          </GreaterOf>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/niitMayApply">
+      <Name>The net investment income tax may apply (Form 8960, not supported)</Name>
+      <Description>IRC 1411.</Description>
+      <Derived>
+        <All>
+          <GreaterThan>
+            <Left>
+              <Dependency path="/investmentIncomeForNiit" />
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left>
+              <Dependency path="/agi" />
+            </Left>
+            <Right>
+              <Switch>
+                <Case>
+                  <When>
+                    <Any>
+                      <Dependency path="/isFilingStatusMFJ" />
+                      <Dependency path="/isFilingStatusQSS" />
+                    </Any>
+                  </When>
+                  <Then>
+                    <Dollar>250000</Dollar>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <Dependency path="/isFilingStatusMFS" />
+                  </When>
+                  <Then>
+                    <Dollar>125000</Dollar>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <Dependency path="/isFilingStatusHOH" />
+                  </When>
+                  <Then>
+                    <Dollar>200000</Dollar>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>200000</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Right>
+          </GreaterThan>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/has28PercentOr1250Gain">
+      <Name>Gain taxed under the Schedule D Tax Worksheet was entered (not supported)</Name>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Add>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/form1099Divs" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <CollectionSum>
+                      <Dependency path="/form1099Divs/*/unrecaptured1250Gain" />
+                    </CollectionSum>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/form1099Divs" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <CollectionSum>
+                      <Dependency path="/form1099Divs/*/section1202Gain" />
+                    </CollectionSum>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+              <Switch>
+                <Case>
+                  <When>
+                    <IsComplete>
+                      <Dependency path="/form1099Divs" />
+                    </IsComplete>
+                  </When>
+                  <Then>
+                    <CollectionSum>
+                      <Dependency path="/form1099Divs/*/collectiblesGain" />
+                    </CollectionSum>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Dollar>0</Dollar>
+                  </Then>
+                </Case>
+              </Switch>
+            </Add>
+          </Left>
+          <Right>
+            <Dollar>0</Dollar>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/investmentsOutOfScope">
+      <Name>This return's investment facts are outside what the software supports</Name>
+      <Derived>
+        <Any>
+          <Dependency path="/has28PercentOr1250Gain" />
+          <Dependency path="/niitMayApply" />
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/foreignTaxPaidNotClaimed">
+      <Name>Foreign tax was entered; the foreign tax credit is not computed</Name>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Dependency path="/foreignTaxPaid" />
+          </Left>
+          <Right>
+            <Dollar>0</Dollar>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+  </Facts>
+</FactDictionaryModule>

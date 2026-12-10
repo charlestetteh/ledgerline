@@ -48,6 +48,20 @@ SECTIONS = (
                          first=("filer", "has1099", "payer", "payer/tin", "writable1099Amount", "no1099Amount",
                                 "writableInterestOnGovernmentBonds", "writableTaxExemptInterest", "writableTaxWithheld")),),
             modules=("interest",)),
+    Section("investments", "Dividends and sales of stock",
+            top=("/shortTermCapitalLossCarryover", "/longTermCapitalLossCarryover"),
+            items=(Items("/form1099Divs", "1099-DIV", title=("payer",),
+                         first=("filer", "payer", "payerTin", "writableOrdinaryDividends", "writableQualifiedDividends",
+                                "writableCapitalGainDistributions", "writableFederalWithholding",
+                                "writableSection199ADividends", "writableForeignTaxPaid",
+                                "writableExemptInterestDividends")),
+                   Items("/capitalSales", "Sale (1099-B)", title=("description",),
+                         first=("filer", "broker", "description", "dateAcquired", "dateSold", "term", "basisReporting",
+                                "writableProceeds", "writableCostBasis", "writableAdjustment",
+                                "writableFederalWithholding"))),
+            modules=("investments",),
+            note="Enter each sale, or one row per Form 8949 category using the broker's totals. Collectibles, "
+                 "section 1250 gain, the foreign tax credit and the net investment income tax are not computed."),
     Section("retirement", "Retirement and Social Security",
             items=(Items("/form1099Rs", "1099-R", title=("payer",),
                          first=("filer", "payer", "payer/tin", "writableGrossDistribution", "writableTaxableAmount",
@@ -66,14 +80,19 @@ SECTIONS = (
             modules=("unemployment", "form1099Misc", "income")),
     Section("business", "Self-employment",
             items=(Items("/businesses", "Business", title=("name",),
-                         first=("filer", "name", "principalBusinessCode", "materiallyParticipated", "receipts1099Nec",
-                                "receipts1099K", "otherReceipts", "returnsAndAllowances", "costOfGoodsSold",
+                         first=("filer", "name", "principalBusinessCode", "materiallyParticipated", "otherReceipts", "returnsAndAllowances", "costOfGoodsSold",
                                 "otherBusinessIncome", "advertising", "carAndTruckExpenses", "commissionsAndFees",
                                 "contractLabor", "insurance", "interestPaid", "legalAndProfessional", "officeExpense",
                                 "rentOrLease", "repairsAndMaintenance", "supplies", "taxesAndLicenses", "travel",
-                                "deductibleMeals", "utilities", "wagesPaid", "otherExpenses")),),
+                                "deductibleMeals", "utilities", "wagesPaid", "otherExpenses")),
+                   Items("/form1099Necs", "1099-NEC", title=("payer",),
+                         first=("business", "payer", "payerTin", "writableAmount", "writableFederalWithholding")),
+                   Items("/form1099Ks", "1099-K", title=("payer",),
+                         first=("business", "payer", "payerTin", "writableAmount", "writableFederalWithholding"))),
             modules=("selfEmployment",),
-            note="A simple sole proprietor only. No depreciation, home office or business loss."),
+            note="A simple sole proprietor only. No depreciation, home office or business loss. Add the business "
+                 "first, then each Form 1099-NEC and 1099-K and choose the business it belongs to. Income with "
+                 "no 1099 goes in the business's own receipts line."),
     Section("schedule-1a", "Tips, overtime, car loan interest",
             top=("/primaryFilerQualifiedTipsWritable", "/secondaryFilerQualifiedTipsWritable",
                  "/primaryFilerQualifiedOvertimeWritable", "/secondaryFilerQualifiedOvertimeWritable",
@@ -142,7 +161,14 @@ TARGETS = ("/totalTax", "/totalPayments", "/overpayment", "/balanceDue", "/ohioT
 # Boolean facts that, when true, mean the return should not be filed from this software as it stands.
 PROBLEMS = (("/selfEmploymentOutOfScope", "Self-employment facts are outside what the software supports "
                                           "(a loss, high income, or no material participation)."),
-            ("/educationCreditProblem", "An education credit was entered but a test for it fails."))
+            ("/educationCreditProblem", "An education credit was entered but a test for it fails."),
+            ("/investmentsOutOfScope", "Investment facts are outside what the software supports (collectibles, "
+                                       "section 1250 or 1202 gain, or income high enough for the net investment "
+                                       "income tax)."),
+            ("/foreignTaxPaidNotClaimed", "Foreign tax paid was entered from a 1099-DIV. The foreign tax credit is not "
+                                          "computed, so the return as figured does not claim it."),
+            ("/capitalLossExceedsLimit", "The capital loss is over the yearly limit. Work out the carryover to next "
+                                         "year by hand; the software does not."))
 
 
 # Plainer names where the dictionary's own name is missing or terse. Looked up by the fact's full
@@ -238,6 +264,10 @@ LABELS = {
     "/socialSecurityReports/*/rrbNetBenefits": "RRB-1099 net benefits (box 5)",
     "/socialSecurityReports/*/writableSsaFederalTaxWithheld": "SSA-1099 federal tax withheld (box 6)",
     "/socialSecurityReports/*/writableRrbFederalTaxWithheld": "RRB-1099 federal tax withheld (box 10)",
+    "/form1099Necs/*/business": "Business this 1099-NEC belongs to",
+    "/form1099Ks/*/business": "Business this 1099-K belongs to",
+    "/form1099Ks/*/payer": "Filer's name (the payment company)", "/form1099Ks/*/payerTin": "Filer's TIN",
+    "payerTin": "Payer's TIN",
     "/form1099Gs/*/filer": "Recipient", "/form1099Gs/*/amount": "Unemployment compensation (box 1)",
     "/form1099Gs/*/repaid": "Amount repaid in the same year",
     "/form1099Gs/*/writableFederalTaxWithheld": "Federal income tax withheld (box 4)",

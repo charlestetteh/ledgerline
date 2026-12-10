@@ -109,8 +109,39 @@
       </Derived>
     </Fact>
 
-    <Fact path="/businesses/*/receipts1099Nec">
-      <Name>Nonemployee compensation reported on Forms 1099-NEC</Name>
+    <Fact path="/form1099Necs">
+      <Name>Forms 1099-NEC</Name>
+      <Writable>
+        <Collection />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Necs/*/business">
+      <Name>Business this Form 1099-NEC belongs to</Name>
+      <Writable>
+        <CollectionItem collection="/businesses" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Necs/*/payer">
+      <Name>Payer's name</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Necs/*/payerTin">
+      <Name>Payer's TIN</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>[0-9]{2}-?[0-9]{7}|[0-9]{3}-?[0-9]{2}-?[0-9]{4}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Necs/*/writableAmount">
+      <Name>Nonemployee compensation (box 1)</Name>
       <Writable>
         <Dollar />
         <Limit type="Min">
@@ -119,14 +150,294 @@
       </Writable>
     </Fact>
 
-    <Fact path="/businesses/*/receipts1099K">
-      <Name>Payments reported on Forms 1099-K</Name>
+    <Fact path="/form1099Necs/*/writableFederalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
       <Writable>
         <Dollar />
         <Limit type="Min">
           <Dollar>0</Dollar>
         </Limit>
       </Writable>
+    </Fact>
+
+    <Fact path="/form1099Necs/*/amount">
+      <Name>Nonemployee compensation (box 1)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableAmount" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Necs/*/federalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableFederalWithholding" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableFederalWithholding" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/form1099NecsOfBusiness">
+      <Name>Forms 1099-NEC assigned to this business</Name>
+      <Derived>
+        <LinkedItems path="/form1099Necs" link="business" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/receipts1099Nec">
+      <Name>Nonemployee compensation reported on Forms 1099-NEC</Name>
+      <Description>The total of the Forms 1099-NEC entered for this business.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/form1099Necs" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="../form1099NecsOfBusiness/*/amount" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Ks">
+      <Name>Forms 1099-K</Name>
+      <Writable>
+        <Collection />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Ks/*/business">
+      <Name>Business this Form 1099-K belongs to</Name>
+      <Writable>
+        <CollectionItem collection="/businesses" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Ks/*/payer">
+      <Name>Payer's name</Name>
+      <Writable>
+        <String />
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Ks/*/payerTin">
+      <Name>Payer's TIN</Name>
+      <Writable>
+        <String />
+        <Limit type="Match">
+          <String>[0-9]{2}-?[0-9]{7}|[0-9]{3}-?[0-9]{2}-?[0-9]{4}</String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Ks/*/writableAmount">
+      <Name>Gross amount of payment card and third party network transactions (box 1a)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Ks/*/writableFederalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/form1099Ks/*/amount">
+      <Name>Gross amount of payment card and third party network transactions (box 1a)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableAmount" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Ks/*/federalWithholding">
+      <Name>Federal income tax withheld (box 4)</Name>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="../writableFederalWithholding" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dependency path="../writableFederalWithholding" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/form1099KsOfBusiness">
+      <Name>Forms 1099-K assigned to this business</Name>
+      <Derived>
+        <LinkedItems path="/form1099Ks" link="business" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/businesses/*/receipts1099K">
+      <Name>Payments reported on Forms 1099-K</Name>
+      <Description>The total of the Forms 1099-K entered for this business.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/form1099Ks" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="../form1099KsOfBusiness/*/amount" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099NecAndKFederalIncomeTaxWithheld">
+      <Name>Federal income tax withheld on Forms 1099-NEC and 1099-K</Name>
+      <Description>Backup withholding, box 4 of each form. Goes to Form 1040 line 25b.</Description>
+      <Derived>
+        <Add>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Necs" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Necs/*/federalWithholding" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+          <Switch>
+            <Case>
+              <When>
+                <IsComplete>
+                  <Dependency path="/form1099Ks" />
+                </IsComplete>
+              </When>
+              <Then>
+                <CollectionSum>
+                  <Dependency path="/form1099Ks/*/federalWithholding" />
+                </CollectionSum>
+              </Then>
+            </Case>
+            <Case>
+              <When>
+                <True />
+              </When>
+              <Then>
+                <Dollar>0</Dollar>
+              </Then>
+            </Case>
+          </Switch>
+        </Add>
+      </Derived>
     </Fact>
 
     <Fact path="/businesses/*/otherReceipts">
@@ -343,46 +654,8 @@
       <Name>Gross receipts (line 1)</Name>
       <Derived>
         <Add>
-          <Switch>
-            <Case>
-              <When>
-                <IsComplete>
-                  <Dependency path="../receipts1099Nec" />
-                </IsComplete>
-              </When>
-              <Then>
-                <Dependency path="../receipts1099Nec" />
-              </Then>
-            </Case>
-            <Case>
-              <When>
-                <True />
-              </When>
-              <Then>
-                <Dollar>0</Dollar>
-              </Then>
-            </Case>
-          </Switch>
-          <Switch>
-            <Case>
-              <When>
-                <IsComplete>
-                  <Dependency path="../receipts1099K" />
-                </IsComplete>
-              </When>
-              <Then>
-                <Dependency path="../receipts1099K" />
-              </Then>
-            </Case>
-            <Case>
-              <When>
-                <True />
-              </When>
-              <Then>
-                <Dollar>0</Dollar>
-              </Then>
-            </Case>
-          </Switch>
+          <Dependency path="../receipts1099Nec" />
+          <Dependency path="../receipts1099K" />
           <Switch>
             <Case>
               <When>
@@ -1485,13 +1758,23 @@
 
     <Fact path="/qualifiedBusinessIncomeDeductionBeforeMinimum">
       <Name>20 percent limit (Form 8995 lines 5 to 15)</Name>
+      <Description>20 percent of qualified business income plus 20 percent of section 199A (REIT) dividends, limited to 20 percent of taxable income less net capital gain.</Description>
       <Derived>
         <Round>
           <LesserOf>
-            <Multiply>
-              <Rational>20/100</Rational>
-              <Dependency path="/qualifiedBusinessIncome" />
-            </Multiply>
+            <Add>
+              <Multiply>
+                <Rational>20/100</Rational>
+                <GreaterOf>
+                  <Dollar>0</Dollar>
+                  <Dependency path="/qualifiedBusinessIncome" />
+                </GreaterOf>
+              </Multiply>
+              <Multiply>
+                <Rational>20/100</Rational>
+                <Dependency path="/section199ADividends" />
+              </Multiply>
+            </Add>
             <Multiply>
               <Rational>20/100</Rational>
               <GreaterOf>
@@ -1501,11 +1784,8 @@
                     <Dependency path="/taxableIncomeBeforeQbiDeduction" />
                   </Minuend>
                   <Subtrahends>
-                    <Dependency path="/qualifiedDividends" />
-                    <GreaterOf>
-                      <Dollar>0</Dollar>
-                      <Dependency path="/capitalGainsOrLosses" />
-                    </GreaterOf>
+                    <Dependency path="/totalQualifiedDividends" />
+                    <Dependency path="/netCapitalGainForTax" />
                   </Subtrahends>
                 </Subtract>
               </GreaterOf>
@@ -1585,7 +1865,17 @@
       <Description>Rev. Proc. 2025-32 section 4.26.</Description>
       <Derived>
         <All>
-          <Dependency path="/hasBusinesses" />
+          <Any>
+            <Dependency path="/hasBusinesses" />
+            <GreaterThan>
+              <Left>
+                <Dependency path="/section199ADividends" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </GreaterThan>
+          </Any>
           <GreaterThan>
             <Left>
               <Dependency path="/taxableIncomeBeforeQbiDeduction" />

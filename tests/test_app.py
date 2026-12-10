@@ -372,3 +372,18 @@ def test_entries_for_an_item_that_is_gone_are_refused(client):
     assert answer["ok"] is False and "no longer exists" in answer["error"]
     added = client.post(f"/api/r/{rid}/add", {"collection": "/formW2s"})["json"]
     assert put(client, rid, f"/formW2s/#{added['id']}/employerName", "Acme Test Co")["ok"]
+
+
+def test_representative_details_and_the_authorization_screen(client):
+    client.unlock()
+    rid = simple_return(client)
+    assert "Your representative details" in client.get("/settings")["text"]
+    page = client.get(f"/r/{rid}/authorizations")["text"]
+    assert "Forms 2848 and 8821" in page and "representative details are not entered" in page
+    saved = client.post("/api/representative", {"name": "Pat Preparer", "caf": "0000-00000-R", "bogus": "x"})["json"]
+    assert saved["ok"] and "Still empty" in saved["note"] and "PTIN" in saved["note"]
+    settings = client.get("/settings")["text"]
+    assert 'value="0000-00000-R"' in settings and "bogus" not in settings
+    assert b"0000-00000-R" not in client.app.state.ledgerline.vault_path.read_bytes()   # encrypted at rest
+    answer = client.get(f"/r/{rid}/authorization.pdf", query="form=8821&who=primary&d1=Income&f1=1040&p1=2026")
+    assert "cannot be produced yet" in answer["text"]       # says why instead of making a partial form

@@ -157,6 +157,14 @@ a.bottomline:hover { border-color:var(--line-strong); text-decoration:none; }
 .figures dt, .figures dd { padding:6px 0; border-bottom:1px solid var(--line); margin:0; }
 .figures dt { color:var(--soft); } .figures dd { text-align:right; font-weight:550; }
 
+/* ---- plain forms: settings, authorizations */
+.barlink { color:var(--muted); text-decoration:none; font-size:14px; } .barlink:hover { color:var(--ink); }
+.plainform { margin-top:14px; } .aside-link { margin-left:12px; font-size:14px; }
+table.matters th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding:6px 8px 6px 0; }
+table.matters td { padding:4px 8px 4px 0; border:0; } table.matters input { width:100%; } table.matters tr:hover { background:none; }
+.saved-note { color:var(--good); font-weight:600; font-size:14px; margin-left:8px; }
+main .stop { margin-top:18px; }
+
 /* ---- forms view and explanations */
 section.form { margin-top:16px; break-inside:avoid; }
 section.form h2 { margin:0; padding:10px 16px; background:var(--sunken); border-bottom:1px solid var(--line); color:var(--ink); }

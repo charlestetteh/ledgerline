@@ -31,6 +31,7 @@ from ..explain import explain
 from ..factgraph import Coll, FactDictionary, Graph, Item
 from ..needs import missing
 from ..newreturn import PRIMARY, SECONDARY, blank_return
+from .. import authforms
 from ..ohio import apply_school_district
 from ..vault import MIN_PASSPHRASE, Vault, VaultError, WrongPassphrase
 from . import screens
@@ -307,6 +308,9 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         if key == "forms":
             return page("return.html", request, form_view=forms.render(graph), needed_fields=None, view=None,
                         section=None, explanation=None, printed=time.strftime("%B %d, %Y"), **ctx)
+        if key == "authorizations":
+            return page("return.html", request, authorization=authorization_view(graph), needed_fields=None, view=None,
+                        section=None, form_view=None, explanation=None, **ctx)
         if key == "needed":
             fields = [f for f in (field(graph, p, set(needed), _needed_label(graph, p)) for p in needed) if f]
             return page("return.html", request, needed_fields=fields, view=None, section=None, form_view=None, explanation=None, **ctx)
@@ -315,6 +319,55 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
         section = screens.BY_KEY[key]
         return page("return.html", request, section=section, view=section_view(graph, section, set(needed)),
                     needed_fields=None, form_view=None, explanation=None, **ctx)
+
+    # ---------------------------------------------------------------- Forms 2848 and 8821
+
+    def representative() -> dict | None:
+        try:
+            return st.vault.get("representative", "representative")
+        except KeyError:
+            return None
+
+    def _matters(params) -> list[authforms.Matter]:
+        return [authforms.Matter(params.get(f"d{n}", "").strip(), params.get(f"f{n}", "").strip(),
+                                 params.get(f"p{n}", "").strip()) for n in range(1, authforms.MATTER_ROWS + 1)]
+
+    def authorization_view(graph: Graph) -> dict:
+        people = [(PRIMARY, item_title(graph, "/filers", PRIMARY))]
+        if any(k.startswith(f"/filers/#{SECONDARY}/") and not k.endswith("/isPrimaryFiler") for k in graph._values):
+            people.append((SECONDARY, item_title(graph, "/filers", SECONDARY)))
+        default = [authforms.Matter("Income", "1040", str(TAX_YEAR))]
+        ready = {form: authforms.problems(form, authforms.taxpayer(graph, PRIMARY), representative(), default)
+                 for form in authforms.FORMS}
+        return {"people": people, "forms": authforms.FORMS, "rows": range(1, authforms.MATTER_ROWS + 1),
+                "year": TAX_YEAR, "ready": ready}
+
+    async def authorization_pdf(request: Request) -> Response:
+        rid, q = request.path_params["rid"], request.query_params
+        try:
+            _record, graph = st.load(rid)
+        except KeyError:
+            return RedirectResponse("/", 303)
+        form, who = q.get("form", ""), q.get("who", PRIMARY)
+        if who not in (PRIMARY, SECONDARY):
+            who = PRIMARY
+        try:
+            pdf = authforms.produce(form, graph, who, representative(), _matters(q))
+        except authforms.NotReady as e:
+            return page("problems.html", request, title=f"Form {form} cannot be produced yet", problems=e.problems,
+                        back=f"/r/{rid}/authorizations")
+        return Response(pdf, media_type="application/pdf",
+                        headers={"Content-Disposition": f'inline; filename="form-{form}-for-signature.pdf"'})
+
+    async def settings_page(request: Request) -> Response:
+        return page("settings.html", request, fields=authforms.REPRESENTATIVE_FIELDS, values=representative() or {})
+
+    async def api_representative(request: Request) -> Response:
+        body = await request.json()
+        data = {key: str(body.get(key, "") or "").strip()[:200] for key, _label, _req in authforms.REPRESENTATIVE_FIELDS}
+        missing_ = [label for key, label, required in authforms.REPRESENTATIVE_FIELDS if required and not data[key]]
+        st.vault.put("representative", data, "representative")
+        return JSONResponse({"ok": True, "note": ("Saved. Still empty: " + ", ".join(missing_) + ".") if missing_ else "Saved."})
 
     def _needed_label(graph: Graph, path: str) -> str:
         fact = st.dictionary.facts[entry.abstract(path)]
@@ -466,6 +519,8 @@ def create_app(vault_path: str | Path, *, scrypt_n: int | None = None) -> Starle
 
     app = Starlette(routes=[
         Route("/", home), Route("/unlock", unlock_page),
+        Route("/settings", settings_page), Route("/api/representative", api_representative, methods=["POST"]),
+        Route("/r/{rid}/authorization.pdf", authorization_pdf),
         Route("/r/{rid}", return_page), Route("/r/{rid}/{section}", return_page),
         Route("/api/unlock", api_unlock, methods=["POST"]), Route("/api/lock", api_lock, methods=["POST"]),
         Route("/api/returns", api_new, methods=["POST"]),

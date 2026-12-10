@@ -65,11 +65,42 @@
       {% for s in g.rows %}<a href="/r/{{ rid }}/{{ s.key }}" class="{{ 'on' if current == s.key }}"><span>{{ s.title }}</span>{% if s.waiting %}<span class="count wait" title="Answers this section is waiting on">{{ s.waiting }}</span>{% elif s.entered %}<span class="count" title="Items entered">{{ s.entered }}</span>{% endif %}</a>{% endfor %}
     </div>
     {% endfor %}
+    <div class="navgroup">
+      <span class="grouptitle">Representation</span>
+      <a href="/r/{{ rid }}/authorizations" class="{{ 'on' if current == 'authorizations' }}"><span>Forms 2848 and 8821</span></a>
+    </div>
     <button class="link danger" data-action="delete-return">Delete this return</button>
   </nav>
 
   <main>
-  {% if explanation is not none %}
+  {% if authorization is defined and authorization %}
+    <h1>IRS authorizations</h1>
+    <p class="muted">Fill Form 2848 (power of attorney) or Form 8821 (tax information authorization) from this
+       client's details and yours, as a PDF for the client to sign.</p>
+    <p class="note">Nothing is sent from here. After the client signs, you upload the form at IRS.gov under
+       "Submit Forms 2848 and 8821 online". A joint return needs a separate form for each spouse.</p>
+    <form class="plainform" method="get" action="/r/{{ rid }}/authorization.pdf" target="_blank">
+      <div class="field"><label class="name" for="auth-form">Form</label><div class="input">
+        <select id="auth-form" name="form">{% for key, title in authorization.forms.items() %}<option value="{{ key }}">{{ title }}</option>{% endfor %}</select></div></div>
+      <div class="field"><label class="name" for="auth-who">Taxpayer</label><div class="input">
+        <select id="auth-who" name="who">{% for key, title in authorization.people %}<option value="{{ key }}">{{ title }}</option>{% endfor %}</select></div></div>
+      <h2>Tax matters</h2>
+      <table class="lines matters">
+        <tr><th>Type of tax</th><th>Tax form number</th><th>Years or periods</th></tr>
+        {% for n in authorization.rows %}<tr>
+          <td><input name="d{{ n }}" aria-label="Type of tax, row {{ n }}" value="{{ 'Income' if n == 1 }}"></td>
+          <td><input name="f{{ n }}" aria-label="Tax form number, row {{ n }}" value="{{ '1040' if n == 1 }}"></td>
+          <td><input name="p{{ n }}" aria-label="Years or periods, row {{ n }}" value="{{ authorization.year if n == 1 }}" placeholder="2023 through 2026"></td>
+        </tr>{% endfor %}
+      </table>
+      <p class="muted small">List each year or a range. The IRS does not accept "all years".</p>
+      <p><button type="submit">Make the PDF</button> <a class="aside-link" href="/settings">Your representative details</a></p>
+    </form>
+    {% for form, found in authorization.ready.items() %}{% if found %}
+    <div class="stop"><h2>Form {{ form }} is not ready</h2>
+      <ul class="problems">{% for p in found %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    {% endif %}{% endfor %}
+  {% elif explanation is not none %}
     <p class="noprint back"><a href="/r/{{ rid }}/forms">Back to the forms</a></p>
     <h1>{{ explanation.name }}</h1>
     {% if explanation.description and explanation.description != explanation.name %}<p class="muted">{{ explanation.description }}</p>{% endif %}

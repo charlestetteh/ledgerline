@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Ledgerline{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>{{ title }}</h1>
+  <div class="stop"><ul class="problems">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+  <p><a href="{{ back }}">Back</a></p>
+</main>
+{% endblock %}

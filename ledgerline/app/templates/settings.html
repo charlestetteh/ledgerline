@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Settings - Ledgerline{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>Your representative details</h1>
+  <p class="muted">Used on Forms 2848 and 8821. Kept in the encrypted client file on this computer and nowhere else.</p>
+  <form class="card plainform" id="representative">
+    {% for key, label, required in fields %}
+    <div class="field"><label class="name" for="rep-{{ key }}">{{ label }}{% if not required %} <span class="muted small">optional</span>{% endif %}</label>
+      <div class="input"><input id="rep-{{ key }}" name="{{ key }}" value="{{ values.get(key, '') }}" autocomplete="off"></div></div>
+    {% endfor %}
+    <p class="muted small">The designation letter comes from Form 2848 Part II. An unenrolled return preparer is "h",
+       and may represent a client only for a return they prepared and signed, with limits set out in the form's
+       instructions. Form 8821 has no such limit, but it only lets you receive information, not act for the client.</p>
+    <p><button type="submit">Save</button> <span class="saved-note" id="representative-note" role="status"></span></p>
+  </form>
+  <p><a href="/">Back to returns</a></p>
+</main>
+{% endblock %}

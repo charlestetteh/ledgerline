@@ -31,6 +31,19 @@
     });
   }
 
+  // ---- the preparer's own details
+  var repForm = document.getElementById("representative");
+  if (repForm) {
+    repForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var body = {};
+      repForm.querySelectorAll("input[name]").forEach(function (i) { body[i.name] = i.value; });
+      post("/api/representative", body).then(function (data) {
+        document.getElementById("representative-note").textContent = data.ok ? data.note : data.error;
+      });
+    });
+  }
+
   // ---- reading a field's value from its controls
   function read(field) {
     var kind = field.dataset.kind, box = field.querySelector(".input");
@@ -94,7 +107,7 @@
 
   document.addEventListener("change", function (e) {
     var field = e.target.closest(".field");
-    if (!field || !rid) { return; }
+    if (!field || !rid || field.closest(".plainform")) { return; }
     if (!groupReady(field)) { return; }
     save(field, read(field));
   });

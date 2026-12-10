@@ -26,4 +26,6 @@ E-file output: a framework and a provisional mapping, not yet usable for filing 
 
 Forms 1099: which ones are supported and what is left out (see [docs/1099s.md](docs/1099s.md))
 
+Forms 2848 and 8821, filled for the client to sign (see [docs/authorizations.md](docs/authorizations.md))
+
 Rule: this repository holds code and invented test data only. No client data, ever.
